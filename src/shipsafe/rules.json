@@ -1,0 +1,778 @@
+[
+  {
+    "id": "S01",
+    "name": "Plain-text password storage"
+  },
+  {
+    "id": "S02",
+    "name": "Weak password hashing algorithms"
+  },
+  {
+    "id": "S03",
+    "name": "Missing authentication on protected routes"
+  },
+  {
+    "id": "S04",
+    "name": "Missing role-based access control"
+  },
+  {
+    "id": "S05",
+    "name": "Unauthorized access to admin endpoints"
+  },
+  {
+    "id": "S06",
+    "name": "JWT implementation vulnerabilities"
+  },
+  {
+    "id": "S07",
+    "name": "Missing token expiration"
+  },
+  {
+    "id": "S08",
+    "name": "Insecure session management"
+  },
+  {
+    "id": "S09",
+    "name": "Missing login rate limiting"
+  },
+  {
+    "id": "S10",
+    "name": "Insecure password reset mechanism"
+  },
+  {
+    "id": "S11",
+    "name": "Broken logout functionality"
+  },
+  {
+    "id": "S12",
+    "name": "Privilege escalation vulnerabilities"
+  },
+  {
+    "id": "S13",
+    "name": "Frontend-only authentication checks"
+  },
+  {
+    "id": "S14",
+    "name": "Insecure direct object references (IDOR)"
+  },
+  {
+    "id": "S15",
+    "name": "Hardcoded API keys"
+  },
+  {
+    "id": "S16",
+    "name": "Exposed database credentials"
+  },
+  {
+    "id": "S17",
+    "name": "Committed .env files"
+  },
+  {
+    "id": "S18",
+    "name": "Hardcoded secret keys"
+  },
+  {
+    "id": "S19",
+    "name": "Exposed private keys"
+  },
+  {
+    "id": "S20",
+    "name": "Secrets present in Git history"
+  },
+  {
+    "id": "S21",
+    "name": "Sensitive information in logs"
+  },
+  {
+    "id": "S22",
+    "name": "Sensitive credentials bundled in frontend code"
+  },
+  {
+    "id": "S23",
+    "name": "Hardcoded admin credentials"
+  },
+  {
+    "id": "S24",
+    "name": "SQL injection"
+  },
+  {
+    "id": "S25",
+    "name": "Cross-site scripting (XSS)"
+  },
+  {
+    "id": "S26",
+    "name": "Cross-site request forgery (CSRF)"
+  },
+  {
+    "id": "S27",
+    "name": "Server-side request forgery (SSRF)"
+  },
+  {
+    "id": "S28",
+    "name": "Command injection"
+  },
+  {
+    "id": "S29",
+    "name": "Path traversal"
+  },
+  {
+    "id": "S30",
+    "name": "Insecure file uploads"
+  },
+  {
+    "id": "S31",
+    "name": "Open redirect vulnerabilities"
+  },
+  {
+    "id": "S32",
+    "name": "Insecure deserialization"
+  },
+  {
+    "id": "S33",
+    "name": "Server-side template injection"
+  },
+  {
+    "id": "S34",
+    "name": "Missing input validation"
+  },
+  {
+    "id": "S35",
+    "name": "Unsafe use of eval() or exec()"
+  },
+  {
+    "id": "S36",
+    "name": "Mass assignment vulnerabilities"
+  },
+  {
+    "id": "S37",
+    "name": "Unrestricted resource consumption"
+  },
+  {
+    "id": "S38",
+    "name": "Race condition vulnerabilities"
+  },
+  {
+    "id": "S39",
+    "name": "Misconfigured CORS"
+  },
+  {
+    "id": "S40",
+    "name": "Missing HTTPS enforcement"
+  },
+  {
+    "id": "S41",
+    "name": "Debug mode enabled in production"
+  },
+  {
+    "id": "S42",
+    "name": "Missing security headers"
+  },
+  {
+    "id": "S43",
+    "name": "Insecure cookie configuration"
+  },
+  {
+    "id": "S44",
+    "name": "Exposed internal API endpoints"
+  },
+  {
+    "id": "S45",
+    "name": "Publicly accessible sensitive files"
+  },
+  {
+    "id": "S46",
+    "name": "Detailed error messages exposed to users"
+  },
+  {
+    "id": "S47",
+    "name": "Missing Content Security Policy"
+  },
+  {
+    "id": "S48",
+    "name": "Insecure database access policies"
+  },
+  {
+    "id": "S49",
+    "name": "Missing or misconfigured Supabase Row Level Security"
+  },
+  {
+    "id": "S50",
+    "name": "Insecure Firebase security rules"
+  },
+  {
+    "id": "S51",
+    "name": "Dependencies with known vulnerabilities"
+  },
+  {
+    "id": "S52",
+    "name": "Outdated or unsupported frameworks"
+  },
+  {
+    "id": "S53",
+    "name": "Suspicious third-party packages"
+  },
+  {
+    "id": "S54",
+    "name": "AI-hallucinated package names"
+  },
+  {
+    "id": "S55",
+    "name": "Unpinned dependencies"
+  },
+  {
+    "id": "S56",
+    "name": "Missing dependency lockfiles"
+  },
+  {
+    "id": "S57",
+    "name": "Unsafe dependency installation scripts"
+  },
+  {
+    "id": "S58",
+    "name": "Software supply-chain vulnerabilities"
+  },
+  {
+    "id": "C01",
+    "name": "Duplicate code"
+  },
+  {
+    "id": "C02",
+    "name": "Unused imports"
+  },
+  {
+    "id": "C03",
+    "name": "Unused variables"
+  },
+  {
+    "id": "C04",
+    "name": "Dead code"
+  },
+  {
+    "id": "C05",
+    "name": "Unnecessarily large functions"
+  },
+  {
+    "id": "C06",
+    "name": "Extremely large source files"
+  },
+  {
+    "id": "C07",
+    "name": "Excessive code complexity"
+  },
+  {
+    "id": "C08",
+    "name": "Poor naming conventions"
+  },
+  {
+    "id": "C09",
+    "name": "Missing exception handling"
+  },
+  {
+    "id": "C10",
+    "name": "Silently ignored exceptions"
+  },
+  {
+    "id": "C11",
+    "name": "Hardcoded configuration values"
+  },
+  {
+    "id": "C12",
+    "name": "Excessive global variables"
+  },
+  {
+    "id": "C13",
+    "name": "Circular imports"
+  },
+  {
+    "id": "C14",
+    "name": "Unnecessary dependencies"
+  },
+  {
+    "id": "C15",
+    "name": "Inconsistent coding patterns"
+  },
+  {
+    "id": "C16",
+    "name": "Poor separation of concerns"
+  },
+  {
+    "id": "C17",
+    "name": "Missing type validation"
+  },
+  {
+    "id": "C18",
+    "name": "Broken imports"
+  },
+  {
+    "id": "C19",
+    "name": "Deprecated functions"
+  },
+  {
+    "id": "C20",
+    "name": "Incomplete TODO implementations"
+  },
+  {
+    "id": "C21",
+    "name": "Inconsistent API response structures"
+  },
+  {
+    "id": "C22",
+    "name": "Poor project folder structure"
+  },
+  {
+    "id": "C23",
+    "name": "Overengineered implementations"
+  },
+  {
+    "id": "C24",
+    "name": "Multiple implementations of the same functionality"
+  },
+  {
+    "id": "P01",
+    "name": "N+1 database query problem"
+  },
+  {
+    "id": "P02",
+    "name": "Missing database indexes"
+  },
+  {
+    "id": "P03",
+    "name": "Unnecessary SELECT * queries"
+  },
+  {
+    "id": "P04",
+    "name": "Missing pagination"
+  },
+  {
+    "id": "P05",
+    "name": "Repeated database queries"
+  },
+  {
+    "id": "P06",
+    "name": "Missing caching opportunities"
+  },
+  {
+    "id": "P07",
+    "name": "Blocking operations"
+  },
+  {
+    "id": "P08",
+    "name": "Inefficient loops"
+  },
+  {
+    "id": "P09",
+    "name": "Database connection leaks"
+  },
+  {
+    "id": "P10",
+    "name": "Unnecessary API calls"
+  },
+  {
+    "id": "P11",
+    "name": "Memory leaks"
+  },
+  {
+    "id": "P12",
+    "name": "CPU-intensive operations inside request handlers"
+  },
+  {
+    "id": "P13",
+    "name": "Missing request timeouts"
+  },
+  {
+    "id": "P14",
+    "name": "Unbounded database queries"
+  },
+  {
+    "id": "P15",
+    "name": "Missing connection pooling where appropriate"
+  },
+  {
+    "id": "P16",
+    "name": "Excessive JavaScript bundle size"
+  },
+  {
+    "id": "P17",
+    "name": "Unoptimized images"
+  },
+  {
+    "id": "P18",
+    "name": "Missing lazy loading"
+  },
+  {
+    "id": "P19",
+    "name": "Unnecessary component re-rendering"
+  },
+  {
+    "id": "P20",
+    "name": "Excessive API polling"
+  },
+  {
+    "id": "P21",
+    "name": "Duplicate network requests"
+  },
+  {
+    "id": "P22",
+    "name": "Unnecessary client-side processing"
+  },
+  {
+    "id": "P23",
+    "name": "Missing debounce on search inputs"
+  },
+  {
+    "id": "P24",
+    "name": "Unused CSS and JavaScript"
+  },
+  {
+    "id": "P25",
+    "name": "Missing static asset caching"
+  },
+  {
+    "id": "P26",
+    "name": "Excessive serverless function invocations"
+  },
+  {
+    "id": "P27",
+    "name": "Unnecessary server-side rendering"
+  },
+  {
+    "id": "P28",
+    "name": "Expensive recurring background jobs"
+  },
+  {
+    "id": "P29",
+    "name": "Excessive external AI API usage"
+  },
+  {
+    "id": "P30",
+    "name": "Missing limits on paid API calls"
+  },
+  {
+    "id": "P31",
+    "name": "Excessive database reads and writes"
+  },
+  {
+    "id": "P32",
+    "name": "Unnecessary bandwidth consumption"
+  },
+  {
+    "id": "P33",
+    "name": "Missing spending safeguards"
+  },
+  {
+    "id": "F01",
+    "name": "Broken internal links"
+  },
+  {
+    "id": "F02",
+    "name": "Buttons without functionality"
+  },
+  {
+    "id": "F03",
+    "name": "Forms without backend integration"
+  },
+  {
+    "id": "F04",
+    "name": "Incorrect API endpoint references"
+  },
+  {
+    "id": "F05",
+    "name": "Missing backend routes"
+  },
+  {
+    "id": "F06",
+    "name": "Incorrect HTTP methods"
+  },
+  {
+    "id": "F07",
+    "name": "Frontend and backend data mismatches"
+  },
+  {
+    "id": "F08",
+    "name": "Missing form validation"
+  },
+  {
+    "id": "F09",
+    "name": "Unhandled API failures"
+  },
+  {
+    "id": "F10",
+    "name": "Missing loading states"
+  },
+  {
+    "id": "F11",
+    "name": "Missing empty states"
+  },
+  {
+    "id": "F12",
+    "name": "Incorrect database relationships"
+  },
+  {
+    "id": "F13",
+    "name": "Missing database constraints"
+  },
+  {
+    "id": "F14",
+    "name": "Duplicate record creation"
+  },
+  {
+    "id": "F15",
+    "name": "Incorrect data deletion logic"
+  },
+  {
+    "id": "F16",
+    "name": "Missing database transactions"
+  },
+  {
+    "id": "F17",
+    "name": "Hardcoded mock data in production"
+  },
+  {
+    "id": "F18",
+    "name": "Fake success messages"
+  },
+  {
+    "id": "F19",
+    "name": "Incomplete CRUD functionality"
+  },
+  {
+    "id": "F20",
+    "name": "Missing edge-case handling"
+  },
+  {
+    "id": "F21",
+    "name": "Incorrect payment verification"
+  },
+  {
+    "id": "F22",
+    "name": "Incorrect date and timezone handling"
+  },
+  {
+    "id": "U01",
+    "name": "Missing mobile responsiveness"
+  },
+  {
+    "id": "U02",
+    "name": "Horizontal overflow"
+  },
+  {
+    "id": "U03",
+    "name": "Poor colour contrast"
+  },
+  {
+    "id": "U04",
+    "name": "Missing image alt attributes"
+  },
+  {
+    "id": "U05",
+    "name": "Missing form labels"
+  },
+  {
+    "id": "U06",
+    "name": "Keyboard navigation issues"
+  },
+  {
+    "id": "U07",
+    "name": "Missing accessibility attributes"
+  },
+  {
+    "id": "U08",
+    "name": "Inconsistent navigation"
+  },
+  {
+    "id": "U09",
+    "name": "Missing custom error pages"
+  },
+  {
+    "id": "U10",
+    "name": "Missing confirmation before destructive actions"
+  },
+  {
+    "id": "U11",
+    "name": "Broken layouts on smaller screens"
+  },
+  {
+    "id": "U12",
+    "name": "Missing user feedback"
+  },
+  {
+    "id": "U13",
+    "name": "Inaccessible modals"
+  },
+  {
+    "id": "U14",
+    "name": "Missing page titles and metadata"
+  },
+  {
+    "id": "U15",
+    "name": "Basic SEO issues"
+  },
+  {
+    "id": "D01",
+    "name": "Missing .gitignore"
+  },
+  {
+    "id": "D02",
+    "name": "Missing .env.example"
+  },
+  {
+    "id": "D03",
+    "name": "Missing README"
+  },
+  {
+    "id": "D04",
+    "name": "Missing dependency manifest"
+  },
+  {
+    "id": "D05",
+    "name": "Hardcoded localhost URLs"
+  },
+  {
+    "id": "D06",
+    "name": "Absolute local filesystem paths"
+  },
+  {
+    "id": "D07",
+    "name": "Incorrect production environment variables"
+  },
+  {
+    "id": "D08",
+    "name": "Missing database migrations"
+  },
+  {
+    "id": "D09",
+    "name": "Missing database backup strategy"
+  },
+  {
+    "id": "D10",
+    "name": "Missing health-check endpoints"
+  },
+  {
+    "id": "D11",
+    "name": "Missing application logging"
+  },
+  {
+    "id": "D12",
+    "name": "Missing error monitoring"
+  },
+  {
+    "id": "D13",
+    "name": "Missing automated tests"
+  },
+  {
+    "id": "D14",
+    "name": "Missing CI/CD configuration"
+  },
+  {
+    "id": "D15",
+    "name": "Build failures"
+  },
+  {
+    "id": "D16",
+    "name": "Incorrect production server configuration"
+  },
+  {
+    "id": "D17",
+    "name": "Insecure Docker configuration"
+  },
+  {
+    "id": "D18",
+    "name": "Missing rollback strategy"
+  },
+  {
+    "id": "D19",
+    "name": "Exposed development endpoints"
+  },
+  {
+    "id": "D20",
+    "name": "Missing resource limits"
+  },
+  {
+    "id": "D21",
+    "name": "Privacy and data retention concerns"
+  },
+  {
+    "id": "D22",
+    "name": "Dependency licence compliance issues"
+  },
+  {
+    "id": "V01",
+    "name": "AI-hallucinated functions"
+  },
+  {
+    "id": "V02",
+    "name": "Non-existent API endpoints"
+  },
+  {
+    "id": "V03",
+    "name": "Non-existent library methods"
+  },
+  {
+    "id": "V04",
+    "name": "Placeholder code left by AI"
+  },
+  {
+    "id": "V05",
+    "name": "Mock data presented as real data"
+  },
+  {
+    "id": "V06",
+    "name": "Empty functions pretending to be implemented"
+  },
+  {
+    "id": "V07",
+    "name": "Contradictory business logic"
+  },
+  {
+    "id": "V08",
+    "name": "Multiple conflicting authentication systems"
+  },
+  {
+    "id": "V09",
+    "name": "Security checks disabled to resolve errors"
+  },
+  {
+    "id": "V10",
+    "name": "Hardcoded responses to make demonstrations work"
+  },
+  {
+    "id": "V11",
+    "name": "Unnecessary abstractions generated by AI"
+  },
+  {
+    "id": "V12",
+    "name": "Inconsistent architecture across files"
+  },
+  {
+    "id": "V13",
+    "name": "Frontend features with no backend implementation"
+  },
+  {
+    "id": "V14",
+    "name": "Unnecessarily complicated technology stack"
+  },
+  {
+    "id": "V15",
+    "name": "Tests that pass without testing real functionality"
+  },
+  {
+    "id": "V16",
+    "name": "Duplicate features created during successive prompts"
+  },
+  {
+    "id": "V17",
+    "name": "Overly permissive database policies"
+  },
+  {
+    "id": "V18",
+    "name": "Silent fallback behaviour hiding errors"
+  },
+  {
+    "id": "V19",
+    "name": "Outdated code generated using older documentation"
+  },
+  {
+    "id": "V20",
+    "name": "Features claimed in README but not implemented"
+  }
+]

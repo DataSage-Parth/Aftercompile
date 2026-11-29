@@ -1,0 +1,45 @@
+# ShipSafe
+
+A free, local-first auditing toolkit for AI-generated applications. Scan a source folder or ZIP before deployment, get evidence-based findings and coding-agent remediation prompts. No project code is executed and no source is uploaded by the scanner.
+
+## Quick start
+
+Python 3.10+ and pip are required. From this extracted directory:
+
+```sh
+python -m pip install .
+shipsafe scan /path/to/project.zip --output audit-results
+```
+
+Windows users can use `py -m pip install .`. Alternatively, from the source directory, set `PYTHONPATH=src` or install the package and run `python -m shipsafe`. Choose a new output directory on each scan. Open `report.html`, or provide `report.md` and `master_fix_prompt.md` to your coding agent. Review all edits and run your own tests.
+
+```sh
+shipsafe compare before/report.json after/report.json
+```
+
+A disappearing finding is not proof of a fix. The comparison keys include line numbers.
+
+## Coverage and limitations
+
+The 194 original requirements are preserved in `src/shipsafe/rules.json`. This is an alpha: a subset of rules has bounded static heuristic implementations, and others are explicitly not verified. The engine does not install dependencies, execute code, inspect Git history, call external advisory databases, verify actual runtime behavior or guarantee security. `no_signal` means a supported heuristic found no match, not a pass. `no_issue_detected` applies only to narrow structural checks. Findings may be false positives. Test and example directories are excluded from most pattern rules. Files outside the supported text set are not parsed; oversized or non-UTF8 text is counted as skipped. Review coverage before relying on any report.
+
+## Documentation site
+
+Open `docs/index.html` directly. The GitHub repository button is added by `python configure_site.py https://github.com/OWNER/REPO` after choosing/creating a repository. Publish the `docs` directory with GitHub Pages. The site is static and has no forms, trackers, JavaScript or backend. No account or paid AI API is required. The GitHub repository is configured. The Python package has not been published to PyPI.
+
+## Tests
+
+```sh
+python -m pip install -e '.[dev]'
+python -m pytest
+```
+
+## Roadmap
+
+Add AST/data-flow analysis and integrations for vetted open-source scanners, dependency advisories, language-specific rules, robust coverage/applicability metadata, per-rule positive/negative fixtures, accessible runtime testing on explicitly authorized local apps, stable finding fingerprints and optional local GUI. All 194 checks remain release requirements; not all can be proven from source alone. Do not publish the alpha as a complete auditor.
+
+## Safety and privacy
+
+Do not scan projects you are not authorized to inspect. Treat findings and file paths as potentially sensitive. Reports intentionally omit raw source and credential values, but paths can still contain private information. ZIP entries are read directly and bounded; symlinks, traversal and encrypted entries are rejected. Scan trusted, stable local folders; this alpha is not a hostile multi-user filesystem sandbox. The tool is not a substitute for a professional security review.
+
+MIT licensed; future scanner integrations require independent licence review.
