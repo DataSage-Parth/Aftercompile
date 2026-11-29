@@ -2,10 +2,10 @@ from pathlib import Path
 import json
 import zipfile
 import pytest
-from shipsafe.source import load, Snapshot
-from shipsafe.engine import scan
-from shipsafe.report import generate
-from shipsafe.cli import main
+from aftercompile.source import load, Snapshot
+from aftercompile.engine import scan
+from aftercompile.report import generate
+from aftercompile.cli import main
 
 
 def by_id(report):

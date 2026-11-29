@@ -8,7 +8,7 @@ import zipfile
 MAX_FILE = 512 * 1024
 MAX_TOTAL = 32 * 1024 * 1024
 MAX_ENTRIES = 5000
-SKIP = {'.git', 'node_modules', '.venv', 'venv', '__pycache__', 'dist', 'build', '.pytest_cache', 'audit-results', 'shipsafe-report'}
+SKIP = {'.git', 'node_modules', '.venv', 'venv', '__pycache__', 'dist', 'build', '.pytest_cache', 'audit-results', 'aftercompile-report', 'shipsafe-report'}
 TEXT = {'.py', '.js', '.jsx', '.ts', '.tsx', '.vue', '.html', '.htm', '.css', '.scss', '.json', '.yaml', '.yml', '.toml', '.ini', '.cfg', '.sql', '.rules', '.txt', '.md', '.lock', '.sh', '.env', '.xml', '.jinja', '.jinja2', '.j2', '.mjs', '.cjs'}
 
 @dataclass

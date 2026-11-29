@@ -1,4 +1,6 @@
-# ShipSafe
+# Aftercompile
+
+**It runs. But is it ready?**
 
 A free, local-first auditing toolkit for AI-generated applications. Scan a source folder or ZIP before deployment, get evidence-based findings and coding-agent remediation prompts. No project code is executed and no source is uploaded by the scanner.
 
@@ -8,20 +10,20 @@ Python 3.10+ and pip are required. From this extracted directory:
 
 ```sh
 python -m pip install .
-shipsafe scan /path/to/project.zip --output audit-results
+aftercompile scan /path/to/project.zip --output audit-results
 ```
 
-Windows users can use `py -m pip install .`. Alternatively, from the source directory, set `PYTHONPATH=src` or install the package and run `python -m shipsafe`. Choose a new output directory on each scan. Open `report.html`, or provide `report.md` and `master_fix_prompt.md` to your coding agent. Review all edits and run your own tests.
+Windows users can use `py -m pip install .`. Alternatively, from the source directory, set `PYTHONPATH=src` or install the package and run `python -m aftercompile`. Choose a new output directory on each scan. Open `report.html`, or provide `report.md` and `master_fix_prompt.md` to your coding agent. Review all edits and run your own tests.
 
 ```sh
-shipsafe compare before/report.json after/report.json
+aftercompile compare before/report.json after/report.json
 ```
 
 A disappearing finding is not proof of a fix. The comparison keys include line numbers.
 
 ## Coverage and limitations
 
-The 194 original requirements are preserved in `src/shipsafe/rules.json`. This is an alpha: a subset of rules has bounded static heuristic implementations, and others are explicitly not verified. The engine does not install dependencies, execute code, inspect Git history, call external advisory databases, verify actual runtime behavior or guarantee security. `no_signal` means a supported heuristic found no match, not a pass. `no_issue_detected` applies only to narrow structural checks. Findings may be false positives. Test and example directories are excluded from most pattern rules. Files outside the supported text set are not parsed; oversized or non-UTF8 text is counted as skipped. Review coverage before relying on any report.
+The 194 original requirements are preserved in `src/aftercompile/rules.json`. This is an alpha: a subset of rules has bounded static heuristic implementations, and others are explicitly not verified. The engine does not install dependencies, execute code, inspect Git history, call external advisory databases, verify actual runtime behavior or guarantee security. `no_signal` means a supported heuristic found no match, not a pass. `no_issue_detected` applies only to narrow structural checks. Findings may be false positives. Test and example directories are excluded from most pattern rules. Files outside the supported text set are not parsed; oversized or non-UTF8 text is counted as skipped. Review coverage before relying on any report.
 
 ## Documentation site
 

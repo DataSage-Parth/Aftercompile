@@ -6,7 +6,9 @@ __pycache__/
 build/
 dist/
 audit-results/
-shipsafe-report/
+aftercompile-report/
 .env
 .env.*
 !.env.example
+
+shipsafe-report/

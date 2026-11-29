@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="ShipSafe is a local-first open-source audit toolkit for AI-generated applications. Install, scan, review and fix before deployment.">
+  <meta name="description" content="Aftercompile is a local-first open-source audit toolkit for AI-generated applications. Install, scan, review and fix before deployment.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-  <title>ShipSafe — Audit before you ship</title>
+  <title>Aftercompile — It runs. But is it ready?</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header><nav aria-label="Main navigation"><a class="brand" href="#main">ShipSafe<span> / alpha</span></a><div class="links"><a href="#start">Quick start</a><a href="#coverage">Coverage</a><a href="#source">Source</a></div></nav></header>
+<header><nav aria-label="Main navigation"><a class="brand" href="#main">Aftercompile<span> / alpha</span></a><div class="links"><a href="#start">Quick start</a><a href="#coverage">Coverage</a><a href="#source">Source</a></div></nav></header>
 <main id="main">
   <section class="hero" aria-labelledby="hero-title">
     <p class="eyebrow">OPEN SOURCE / LOCAL-FIRST</p>
@@ -20,10 +20,10 @@
     <p class="note">No source uploads. No paid AI API. No project code execution.</p>
   </section>
   <section class="stats" aria-label="Project scope"><div><strong>194</strong><span>Planned audit rules</span></div><div><strong>7</strong><span>Audit categories</span></div><div><strong>Local</strong><span>Runs on your machine</span></div></section>
-  <section id="start" class="section"><p class="eyebrow">01 / QUICK START</p><h2>From code to clarity.</h2><p>Install Python 3.10 or later, download the source package, and open a terminal in its directory.</p><div class="steps"><article><h3>1. Install</h3><pre><code>python -m pip install .</code></pre></article><article><h3>2. Scan</h3><pre><code>shipsafe scan project.zip --output audit-results</code></pre><p>Or provide a project folder instead of a ZIP.</p></article><article><h3>3. Review and fix</h3><p>Open <code>report.html</code> in your browser. Give your coding agent <code>report.md</code> and <code>master_fix_prompt.md</code>, verify changes, then rescan into a new folder.</p></article></div></section>
+  <section id="start" class="section"><p class="eyebrow">01 / QUICK START</p><h2>From code to clarity.</h2><p>Install Python 3.10 or later, download the source package, and open a terminal in its directory.</p><div class="steps"><article><h3>1. Install</h3><pre><code>python -m pip install .</code></pre></article><article><h3>2. Scan</h3><pre><code>aftercompile scan project.zip --output audit-results</code></pre><p>Or provide a project folder instead of a ZIP.</p></article><article><h3>3. Review and fix</h3><p>Open <code>report.html</code> in your browser. Give your coding agent <code>report.md</code> and <code>master_fix_prompt.md</code>, verify changes, then rescan into a new folder.</p></article></div></section>
   <section id="coverage" class="section"><p class="eyebrow">02 / SCOPE</p><h2>Seven dimensions of readiness.</h2><p>This alpha implements a subset of the catalogue. Unimplemented and runtime-only rules are explicitly marked not verified.</p><div class="grid"><article><strong>58</strong><h3>Security</h3><p>Secrets, access control, unsafe patterns and dependencies.</p></article><article><strong>24</strong><h3>Code quality</h3><p>Maintainability and complexity.</p></article><article><strong>33</strong><h3>Performance</h3><p>Resource usage and cost signals.</p></article><article><strong>22</strong><h3>Functionality</h3><p>Integration and correctness.</p></article><article><strong>15</strong><h3>UI &amp; accessibility</h3><p>Accessible markup and usability.</p></article><article><strong>22</strong><h3>Deployment</h3><p>Configuration and release readiness.</p></article><article><strong>20</strong><h3>Vibe-code issues</h3><p>Placeholders and AI-generated inconsistencies.</p></article></div><p><a href="rules.html">Explore the full rule catalogue</a></p></section>
-  <section id="source" class="section"><p class="eyebrow">03 / SOURCE</p><h2>Open by design.</h2><p>ShipSafe is a source-distributed Python tool. View installation instructions, releases and source on GitHub.</p><!-- REPO_LINK --><p><a class="primary" href="https://github.com/DataSage-Parth/Shipsafe">GitHub repository</a></p><p>Review the report coverage. A clean static scan does not prove an application is secure or ready for production.</p></section>
+  <section id="source" class="section"><p class="eyebrow">03 / SOURCE</p><h2>Open by design.</h2><p>Aftercompile is a source-distributed Python tool. View installation instructions, releases and source on GitHub.</p><!-- REPO_LINK --><p><a class="primary" href="https://github.com/DataSage-Parth/Shipsafe">GitHub repository</a></p><p>Review the report coverage. A clean static scan does not prove an application is secure or ready for production.</p></section>
 </main>
-<footer><p>ShipSafe · Alpha preview · MIT licence</p></footer>
+<footer><p>Aftercompile · Alpha preview · MIT licence</p></footer>
 </body>
 </html>

@@ -161,7 +161,7 @@ def scan_sources(source,names,evaluated,add):
 
 
 def scan(snapshot):
-    rules = json.loads(files('shipsafe').joinpath('rules.json').read_text(encoding='utf-8'))
+    rules = json.loads(files('aftercompile').joinpath('rules.json').read_text(encoding='utf-8'))
     findings = []
     evaluated = set()
     complete = set()
