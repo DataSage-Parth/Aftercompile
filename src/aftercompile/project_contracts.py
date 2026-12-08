@@ -16,6 +16,41 @@ def local_path(value):
 def endpoint(item):
     return isinstance(item,dict) and text(item.get("path")) and item["path"].startswith("/") and isinstance(item.get("method"),str) and item["method"] in METHODS
 
+def validate_crud(row):
+    operations=row.get("operations")
+    if not isinstance(operations,dict) or set(operations)!={"create","read","update","delete"}:
+        raise ValueError("CRUD contract requires four operations")
+    expected={"create":{"POST"},"read":{"GET"},"update":{"PUT","PATCH"},"delete":{"DELETE"}}
+    if any(not endpoint(v) or v["method"] not in expected[k] for k,v in operations.items()):
+        raise ValueError("Invalid CRUD operation")
+
+def validate_file_contract(row,anchor):
+    if not local_path(row.get("required_file")):
+        raise ValueError("Invalid required file")
+    if row["kind"]=="readme_claim":
+        if PurePosixPath(anchor).name.lower() not in {"readme.md","readme.txt","readme"}:
+            raise ValueError("README claim must point to README")
+        if type(row.get("line")) is not int or row["line"]<1:
+            raise ValueError("README claim requires a positive line number")
+
+def validate_contract(row,names):
+    if not isinstance(row,dict) or not isinstance(row.get("kind"),str) or row["kind"] not in KINDS:
+        raise ValueError("Invalid contract kind")
+    anchor=row.get("anchor")
+    if not local_path(anchor) or anchor not in names:
+        raise ValueError("Contract anchor must be a supplied file")
+    kind=row["kind"]
+    if kind=="crud":
+        validate_crud(row)
+    elif kind in {"layout","readme_claim"}:
+        validate_file_contract(row,anchor)
+    elif kind=="forbidden_import":
+        if not anchor.endswith(".py") or not text(row.get("module")) or not all(part.isidentifier() for part in row["module"].split(".")):
+            raise ValueError("Invalid import boundary")
+    elif kind=="ui_feature":
+        if PurePosixPath(anchor).suffix.lower() not in JS or not endpoint(row):
+            raise ValueError("Invalid client API contract")
+
 def validate(data,names):
     if not isinstance(data,dict) or data.get("schema_version")!=1:
         raise ValueError("Invalid project contract schema")
@@ -23,32 +58,7 @@ def validate(data,names):
     if not isinstance(rows,list) or not 1<=len(rows)<=500:
         raise ValueError("Provide 1 to 500 contracts")
     for row in rows:
-        if not isinstance(row,dict) or not isinstance(row.get("kind"),str) or row["kind"] not in KINDS:
-            raise ValueError("Invalid contract kind")
-        anchor=row.get("anchor")
-        if not local_path(anchor) or anchor not in names:
-            raise ValueError("Contract anchor must be a supplied file")
-        kind=row["kind"]
-        if kind=="crud":
-            operations=row.get("operations")
-            if not isinstance(operations,dict) or set(operations)!={"create","read","update","delete"}:
-                raise ValueError("CRUD contract requires four operations")
-            expected={"create":{"POST"},"read":{"GET"},"update":{"PUT","PATCH"},"delete":{"DELETE"}}
-            if any(not endpoint(v) or v["method"] not in expected[k] for k,v in operations.items()):
-                raise ValueError("Invalid CRUD operation")
-        elif kind in {"layout","readme_claim"}:
-            if not local_path(row.get("required_file")):
-                raise ValueError("Invalid required file")
-            if kind=="readme_claim" and PurePosixPath(anchor).name.lower() not in {"readme.md","readme.txt","readme"}:
-                raise ValueError("README claim must point to README")
-            if kind=="readme_claim" and (type(row.get("line")) is not int or row["line"]<1):
-                raise ValueError("README claim requires a positive line number")
-        elif kind=="forbidden_import":
-            if not anchor.endswith(".py") or not text(row.get("module")) or not all(part.isidentifier() for part in row["module"].split(".")):
-                raise ValueError("Invalid import boundary")
-        elif kind=="ui_feature":
-            if PurePosixPath(anchor).suffix.lower() not in JS or not endpoint(row):
-                raise ValueError("Invalid client API contract")
+        validate_contract(row,names)
     return rows
 
 def missing_route(routes,item):

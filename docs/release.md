@@ -1,6 +1,6 @@
 # Release candidate checklist
 
-Version 0.9.1 is an alpha release candidate, not a complete security auditor.
+Version 0.9.2 is an alpha release candidate, not a complete security auditor.
 
 ## Build and verify
 
@@ -20,6 +20,10 @@ The Tests workflow also builds a wheel and source distribution, installs the whe
 Before publishing, verify ownership and availability of the intended PyPI distribution name, review the wheel and source distribution, and inspect the self-audit and limitations. Set up your own PyPI account and trusted publishing configuration or use a scoped token locally. Never commit a token. The workflow does not publish automatically.
 
 If the distribution name is available and you control it, upload the reviewed artifacts with Twine or a separately configured trusted publisher. Do not upload unreviewed artifacts or claim all 194 rules are automatically verified. Test installation in a clean environment after publication.
+
+## Self-audit review
+
+The v0.9.1 CI self-audit reported 9 findings: deliberate unsafe benchmark strings (four findings), four approximate complexity signals, and one sorting-in-loop signal. The v0.9.2 candidate stores synthetic fixtures as inert package data and refactors the four flagged functions. Sorting directory entries is intentional for reproducible, bounded traversal; review it if measured filesystem performance requires optimization. The new build and self-audit must be reviewed before publication.
 
 ## Known limits
 

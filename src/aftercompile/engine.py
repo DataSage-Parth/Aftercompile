@@ -205,6 +205,55 @@ def scan_sources(source,names,evaluated,add):
             scan_html(path,text,names,evaluated,add)
 
 
+
+def rule_method(rid, hits, evaluated):
+    if rid not in evaluated and not hits:
+        return 'not implemented or requires additional evidence'
+    if rid in {'S13','S20','S54','C14','C23','F10','F11','D09'}:
+        return 'user-supplied review evidence or explicit budget'
+    if rid in {'F19','C22','V20','V12','V13'}:
+        return 'user-declared project contract'
+    if rid in {'P06','P11','P19','P22','P24','P26','P27'}:
+        return 'user-supplied runtime measurements'
+    if rid in {'S52','S53','D22'}:
+        return 'user-supplied dependency policy'
+    if rid == 'S51':
+        return 'user-supplied advisory evidence'
+    if rid in {'P16','P17'}:
+        return 'asset size metadata'
+    return 'bounded static heuristic'
+
+
+def rule_status(rid, hits, evaluated, complete, skipped):
+    if hits:
+        return 'needs_review'
+    if rid in complete and not skipped:
+        return 'no_issue_detected'
+    return 'no_signal' if rid in evaluated else 'not_verified'
+
+
+def finalize_rules(rules, findings, evaluated, complete, skipped):
+    unique = {}
+    severity_order = {'low': 0, 'medium': 1, 'high': 2, 'critical': 3}
+    evidence_order = {'heuristic': 0, 'local_data_flow': 1}
+    def rank(finding):
+        return severity_order[finding.severity], evidence_order.get(finding.evidence_kind, 0)
+    for finding in findings:
+        key = (finding.rule_id, finding.path, finding.line)
+        previous = unique.get(key)
+        if previous is None or rank(finding) > rank(previous):
+            unique[key] = finding
+    findings=sorted(unique.values(),key=lambda f:(f.rule_id,f.path,f.line))
+    by_rule={r['id']:[] for r in rules}
+    for f in findings:
+        item = asdict(f)
+        item['fingerprint'] = fingerprint(item, '')
+        by_rule[f.rule_id].append(item)
+    for rule in rules:
+        rid=rule['id']; hits=by_rule[rid]
+        rule.update(category=CATEGORIES[rid[0]],status=rule_status(rid,hits,evaluated,complete,skipped),findings=hits,method=rule_method(rid,hits,evaluated))
+    return len(findings)
+
 def scan(snapshot, advisories=None, policy=None, measurements=None, contracts=None, review_evidence=None):
     rules = json.loads(files('aftercompile').joinpath('rules.json').read_text(encoding='utf-8'))
     findings = []
@@ -248,23 +297,5 @@ def scan(snapshot, advisories=None, policy=None, measurements=None, contracts=No
     measurement_metadata = compare_measurements(snapshot,measurements,evaluated,add) if measurements is not None else None
     contract_metadata = apply_contracts(snapshot,contracts,evaluated,add) if contracts is not None else None
     review_metadata = apply_observations(snapshot,review_evidence,evaluated,add) if review_evidence is not None else None
-    unique = {}
-    severity_order = {'low': 0, 'medium': 1, 'high': 2, 'critical': 3}
-    evidence_order = {'heuristic': 0, 'local_data_flow': 1}
-    def rank(finding):
-        return severity_order[finding.severity], evidence_order.get(finding.evidence_kind, 0)
-    for finding in findings:
-        key = (finding.rule_id, finding.path, finding.line)
-        previous = unique.get(key)
-        if previous is None or rank(finding) > rank(previous):
-            unique[key] = finding
-    findings=sorted(unique.values(),key=lambda f:(f.rule_id,f.path,f.line))
-    by_rule={r['id']:[] for r in rules}
-    for f in findings:
-        item = asdict(f)
-        item['fingerprint'] = fingerprint(item, '')
-        by_rule[f.rule_id].append(item)
-    for rule in rules:
-        rid=rule['id']; hits=by_rule[rid]
-        rule.update(category=CATEGORIES[rid[0]],status=('needs_review' if hits else 'no_issue_detected' if rid in complete and not snapshot.skipped else 'no_signal' if rid in evaluated else 'not_verified'),findings=hits,method='user-supplied review evidence or explicit budget' if rid in {'S13','S20','S54','C14','C23','F10','F11','D09'} and rid in evaluated else 'user-declared project contract' if rid in {'F19','C22','V20','V12','V13'} and hits else 'user-supplied runtime measurements' if rid in {'P06','P11','P19','P22','P24','P26','P27'} and rid in evaluated else 'user-supplied dependency policy' if rid in {'S52','S53','D22'} and hits else 'user-supplied advisory evidence' if rid == 'S51' and hits else 'bounded static heuristic' if rid in evaluated else 'not implemented or requires additional evidence')
-    return {'schema_version':1,'scanner_version':__version__,'advisory_input':advisory_metadata,'dependency_policy':policy_metadata,'runtime_measurements':measurement_metadata,'project_contracts':contract_metadata,'review_evidence':review_metadata,'files_read':len(snapshot.files),'files_skipped':snapshot.skipped,'rules':rules,'finding_count':len(findings),'summary':{s:sum(r['status']==s for r in rules) for s in ['needs_review','no_issue_detected','no_signal','not_verified']},'catalogue_count':len(rules),'rules_evaluated':len(evaluated)}
+    finding_count = finalize_rules(rules,findings,evaluated,complete,snapshot.skipped)
+    return {'schema_version':1,'scanner_version':__version__,'advisory_input':advisory_metadata,'dependency_policy':policy_metadata,'runtime_measurements':measurement_metadata,'project_contracts':contract_metadata,'review_evidence':review_metadata,'files_read':len(snapshot.files),'files_skipped':snapshot.skipped,'rules':rules,'finding_count':finding_count,'summary':{s:sum(r['status']==s for r in rules) for s in ['needs_review','no_issue_detected','no_signal','not_verified']},'catalogue_count':len(rules),'rules_evaluated':len(evaluated)}

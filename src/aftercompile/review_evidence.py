@@ -68,6 +68,45 @@ def fields(row,keys,check):
 
 KINDS={"frontend_auth","history_secret","registry_missing","dependency_usage","complexity_budget","loading_state","empty_state","backup_restore"}
 
+def validate_history(row):
+    if not isinstance(row.get("commit"),str) or not re.fullmatch(r"[0-9a-fA-F]{40}|[0-9a-fA-F]{64}",row["commit"]):
+        raise ValueError("History evidence requires full commit ID")
+    if type(row.get("line")) is not int or not 1<=row["line"]<=10**9:
+        raise ValueError("Invalid history line")
+    if row.get("redacted") is not True or set(row)-{"kind","path","commit","line","redacted"}:
+        raise ValueError("History evidence must contain metadata only")
+
+def validate_package(row):
+    if row.get("ecosystem") not in ("PyPI","npm") or not is_name(row.get("name")):
+        raise ValueError("Invalid package evidence")
+    if row["kind"]=="registry_missing" and row.get("status") not in ("not_found","found"):
+        raise ValueError("Invalid registry observation")
+    if row["kind"]=="dependency_usage":
+        fields(row,("uses",),is_count)
+        fields(row,("inventory_complete",),lambda v:type(v) is bool)
+
+def validate_observation(row,names):
+    if not isinstance(row,dict) or not isinstance(row.get("kind"),str) or row["kind"] not in KINDS:
+        raise ValueError("Unknown review observation")
+    kind,path=row["kind"],row.get("path")
+    if not isinstance(path,str) or not safe_name(path) or len(path)>500 or (kind!="history_secret" and path not in names):
+        raise ValueError("Invalid observation path")
+    if kind=="history_secret":
+        validate_history(row)
+    elif kind in {"registry_missing","dependency_usage"}:
+        validate_package(row)
+    elif kind=="complexity_budget":
+        fields(row,("max_decisions",),is_count)
+        if not isinstance(row.get("function"),str) or not row["function"].isidentifier():
+            raise ValueError("Invalid function name")
+    elif kind=="frontend_auth":
+        fields(row,("frontend_denied","server_returned_protected_data"),lambda v:type(v) is bool)
+    elif kind in {"loading_state","empty_state"}:
+        fields(row,("scenario_observed","feedback_visible"),lambda v:type(v) is bool)
+    elif kind=="backup_restore":
+        fields(row,("restore_tested","restore_succeeded"),lambda v:type(v) is bool)
+        fields(row,("backup_age_hours","max_backup_age_hours"),is_count)
+
 def validate_evidence(data,names):
     if not isinstance(data,dict) or data.get("schema_version")!=1 or not isinstance(data.get("as_of"),str):
         raise ValueError("Invalid review evidence schema")
@@ -76,37 +115,7 @@ def validate_evidence(data,names):
     if not isinstance(rows,list) or not 1<=len(rows)<=2000:
         raise ValueError("Provide 1 to 2000 review observations")
     for row in rows:
-        if not isinstance(row,dict) or not isinstance(row.get("kind"),str) or row["kind"] not in KINDS:
-            raise ValueError("Unknown review observation")
-        kind,path=row["kind"],row.get("path")
-        if not isinstance(path,str) or not safe_name(path) or len(path)>500 or (kind!="history_secret" and path not in names):
-            raise ValueError("Invalid observation path")
-        if kind=="history_secret":
-            if not isinstance(row.get("commit"),str) or not re.fullmatch(r"[0-9a-fA-F]{40}|[0-9a-fA-F]{64}",row["commit"]):
-                raise ValueError("History evidence requires full commit ID")
-            if type(row.get("line")) is not int or not 1<=row["line"]<=10**9:
-                raise ValueError("Invalid history line")
-            if row.get("redacted") is not True or set(row)-{"kind","path","commit","line","redacted"}:
-                raise ValueError("History evidence must contain metadata only")
-        elif kind in {"registry_missing","dependency_usage"}:
-            if row.get("ecosystem") not in ("PyPI","npm") or not is_name(row.get("name")):
-                raise ValueError("Invalid package evidence")
-            if kind=="registry_missing" and row.get("status") not in ("not_found","found"):
-                raise ValueError("Invalid registry observation")
-            if kind=="dependency_usage":
-                fields(row,("uses",),is_count)
-                fields(row,("inventory_complete",),lambda v:type(v) is bool)
-        elif kind=="complexity_budget":
-            fields(row,("max_decisions",),is_count)
-            if not isinstance(row.get("function"),str) or not row["function"].isidentifier():
-                raise ValueError("Invalid function name")
-        elif kind=="frontend_auth":
-            fields(row,("frontend_denied","server_returned_protected_data"),lambda v:type(v) is bool)
-        elif kind in {"loading_state","empty_state"}:
-            fields(row,("scenario_observed","feedback_visible"),lambda v:type(v) is bool)
-        elif kind=="backup_restore":
-            fields(row,("restore_tested","restore_succeeded"),lambda v:type(v) is bool)
-            fields(row,("backup_age_hours","max_backup_age_hours"),is_count)
+        validate_observation(row,names)
     return rows
 
 def review_package(snapshot,row,evaluated,add):

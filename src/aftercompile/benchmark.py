@@ -1,26 +1,10 @@
 """Deterministic synthetic positive/negative fixtures, not a real-world accuracy claim."""
 from time import perf_counter
+from importlib.resources import files
+import json
 from .source import Snapshot
 
-CASES = (
-    ("S35", "app.py", "eval(value)", "print(value)"),
-    ("S41", "app.py", "app.run(debug=True)", "app.run(debug=False)"),
-    ("S26", "app.py", 'app.config["WTF_CSRF_ENABLED"] = False', 'app.config["WTF_CSRF_ENABLED"] = True'),
-    ("S07", "app.py", 'jwt.encode({"sub": "user"}, key)', 'jwt.encode({"sub": "user", "exp": expiry}, key)'),
-    ("S31", "app.py", 'from flask import request, redirect\nredirect(request.args["next"])', 'from flask import redirect\nredirect("/")'),
-    ("S27", "app.py", 'from flask import request\nimport requests\nurl = request.args["url"]\nrequests.get(url, timeout=5)', 'import requests\nrequests.get("https://example.invalid", timeout=5)'),
-    ("P14", "app.py", "User.query.all()", "User.query.limit(10).all()"),
-    ("P01", "app.py", "for uid in ids:\n    User.query.filter_by(id=uid).first()", "for user in User.query.all():\n    print(user)"),
-    ("P13", "app.py", "requests.get(url)", "requests.get(url, timeout=5)"),
-    ("C04", "app.py", "def f():\n    return 1\n    print(2)", "def f():\n    print(2)\n    return 1"),
-    ("U05", "index.html", '<input id="email">', '<label for="email">Email</label><input id="email">'),
-    ("U07", "index.html", "<button></button>", "<button>Save</button>"),
-    ("V10", "app.py", '@app.post("/api/items")\ndef create():\n    return {"success": True}', '@app.post("/api/items")\ndef create():\n    save()\n    return {"success": True}'),
-    ("V18", "app.py", "def f():\n    try:\n        work()\n    except Exception:\n        return []", "def f():\n    try:\n        work()\n    except Exception:\n        raise"),
-    ("F22", "app.py", "from datetime import datetime\ndatetime.utcnow()", "from datetime import datetime, timezone\ndatetime.now(timezone.utc)"),
-    ("S37", "app.py", 'app.config["MAX_CONTENT_LENGTH"] = None', 'app.config["MAX_CONTENT_LENGTH"] = 1048576'),
-    ("D02", ".env.local", "DEMO=1", "DEMO=1"),
-)
+CASES = tuple(tuple(row) for row in json.loads(files("aftercompile").joinpath("benchmark_cases.json").read_text(encoding="utf-8")))
 
 def fixture(rule, path, source, positive):
     files = {path: source}

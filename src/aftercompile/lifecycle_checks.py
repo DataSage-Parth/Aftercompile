@@ -62,6 +62,43 @@ def scan_lifecycle_python(path,tree,evaluated,add):
         elif isinstance(node,FUNCTIONS):
             review_mock(path,node,evaluated,add)
 
+def exported_names(tree):
+    result=None
+    for stmt in tree.body:
+        if isinstance(stmt,ast.Assign) and any(isinstance(t,ast.Name) and t.id=="__all__" for t in stmt.targets) and isinstance(stmt.value,(ast.List,ast.Tuple)):
+            if all(isinstance(v,ast.Constant) and isinstance(v.value,str) for v in stmt.value.elts):
+                result={v.value for v in stmt.value.elts}
+    return result
+
+def declared_names(tree):
+    declared={n.name for n in tree.body if isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef,ast.ClassDef))}
+    for stmt in tree.body:
+        if isinstance(stmt,ast.Assign):
+            declared.update(t.id for t in stmt.targets if isinstance(t,ast.Name))
+        elif isinstance(stmt,ast.AnnAssign) and isinstance(stmt.target,ast.Name):
+            declared.add(stmt.target.id)
+    return declared
+
+def local_missing_imports(path,tree,trees):
+    imports={}
+    for node in tree.body:
+        if not isinstance(node,ast.ImportFrom) or node.level!=1 or not node.module or "." in node.module:
+            continue
+        target=str(PurePosixPath(path).parent/(node.module+".py"))
+        other=trees.get(target)
+        if other is None:
+            continue
+        exported=exported_names(other)
+        declared=declared_names(other)
+        if exported is None or '__getattr__' in declared:
+            continue
+        if any(not isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef,ast.ClassDef,ast.Assign,ast.AnnAssign,ast.Expr)) for n in other.body):
+            continue
+        for alias in node.names:
+            if alias.name!="*" and alias.name not in exported and alias.name not in declared:
+                imports[alias.asname or alias.name]=node.lineno
+    return imports
+
 def scan_local_api(source,skipped,evaluated,add):
     if skipped:
         return
@@ -74,32 +111,7 @@ def scan_local_api(source,skipped,evaluated,add):
         except (SyntaxError,ValueError,RecursionError):
             continue
     for path,tree in trees.items():
-        imports={}
-        for node in tree.body:
-            if isinstance(node,ast.ImportFrom) and node.level==1 and node.module and "." not in node.module:
-                target=str(PurePosixPath(path).parent/(node.module+".py"))
-                other=trees.get(target)
-                if other is None:
-                    continue
-                # Only simple modules with an explicit literal __all__ contract.
-                exported=None
-                for stmt in other.body:
-                    if isinstance(stmt,ast.Assign) and any(isinstance(t,ast.Name) and t.id=="__all__" for t in stmt.targets) and isinstance(stmt.value,(ast.List,ast.Tuple)):
-                        if all(isinstance(v,ast.Constant) and isinstance(v.value,str) for v in stmt.value.elts):
-                            exported={v.value for v in stmt.value.elts}
-                if exported is not None:
-                    declared={n.name for n in other.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))}
-                    for stmt in other.body:
-                        if isinstance(stmt,ast.Assign):
-                            declared.update(t.id for t in stmt.targets if isinstance(t,ast.Name))
-                        elif isinstance(stmt,ast.AnnAssign) and isinstance(stmt.target,ast.Name):
-                            declared.add(stmt.target.id)
-                    # Unknown module-level statements may provide additional bindings.
-                    if any(not isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef,ast.ClassDef,ast.Assign,ast.AnnAssign,ast.Expr)) for n in other.body) or '__getattr__' in declared:
-                        continue
-                    for alias in node.names:
-                        if alias.name!="*" and alias.name not in exported and alias.name not in declared:
-                            imports[alias.asname or alias.name]=node.lineno
+        imports=local_missing_imports(path,tree,trees)
         for node in ast.walk(tree):
             if isinstance(node,ast.Call) and isinstance(node.func,ast.Name) and node.func.id in imports:
                 emit(add,evaluated,"V01",path,node.lineno,"Called relative import has no visible declaration or public export in the supported target module; dynamic bindings remain unresolved.","Confirm that the intended callable exists and is supported by the local module contract.")
