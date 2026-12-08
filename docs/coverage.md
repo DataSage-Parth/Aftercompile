@@ -1,8 +1,8 @@
 # Audit coverage ledger
 
-Updated for v0.8.9. Counts are an inventory of rule IDs with initial detector logic, not proof of effectiveness or exhaustive implementation. A rule may still require external or runtime evidence even when a detector exists.
+Updated for v0.8.10. Counts are an inventory of rule IDs with initial detector logic, not proof of effectiveness or exhaustive implementation. A rule may still require external or runtime evidence even when a detector exists.
 
-172 of 194 rule IDs have initial detector logic; 22 do not. The following items remain open. Evidence suggestions are development plans, not completed checks.
+179 of 194 rule IDs have initial detector or imported measurement comparison logic; 15 do not. The following items remain open. Evidence suggestions are development plans, not completed checks.
 
 | Rule | Requirement | Next evidence or implementation |
 |---|---|---|
@@ -13,13 +13,6 @@ Updated for v0.8.9. Counts are an inventory of rule IDs with initial detector lo
 | C15 | Inconsistent coding patterns | Compare project-specific style conventions. |
 | C22 | Poor project folder structure | Evaluate layout against project architecture and packaging needs. |
 | C23 | Overengineered implementations | Review complexity relative to actual requirements. |
-| P06 | Missing caching opportunities | Measure repeated work, freshness requirements and cache suitability. |
-| P11 | Memory leaks | Measure memory growth over representative workloads. |
-| P19 | Unnecessary component re-rendering | Profile frontend rendering. |
-| P22 | Unnecessary client-side processing | Profile client CPU usage. |
-| P24 | Unused CSS and JavaScript | Measure production code and CSS usage. |
-| P26 | Excessive serverless function invocations | Inspect function invocation metrics. |
-| P27 | Unnecessary server-side rendering | Compare SSR requirements and deployment metrics. |
 | F10 | Missing loading states | Inspect loading behavior during delayed responses. |
 | F11 | Missing empty states | Test empty datasets. |
 | F19 | Incomplete CRUD functionality | Compare CRUD behavior with explicit requirements. |
