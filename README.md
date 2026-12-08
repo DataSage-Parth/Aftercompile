@@ -104,6 +104,10 @@ Adds 20 narrow review signals across security, quality, performance, functional 
 
 Adds 12 bounded detectors for disabled throttling and header protection, disabled logging, AI calls in loops and explicit null token limits, static buttons, disabled native form validation, large fixed inline widths, production environment and server reload settings, conventional health endpoints and explicit relative imports. These remain review signals; application behavior and platform policies require evidence. No external services or project execution are used.
 
+## Workload and maintainability signals (0.8.2)
+
+Adds nine targeted review signals including direct mutual module imports, request-handler subprocesses and schema operations, explicit NullPool and file cache settings, oversized JSON indentation, very frequent jobs, AI calls in literal unbounded loops and lowercase public class names. These are context-dependent signals and do not measure performance or actual costs. Mutual imports are resolved only for unambiguous local modules.
+
 ## Roadmap
 
 Add AST/data-flow analysis and integrations for vetted open-source scanners, dependency advisories, language-specific rules, robust coverage/applicability metadata, per-rule positive/negative fixtures, accessible runtime testing on explicitly authorized local apps, stable finding fingerprints and optional local GUI. All 194 checks remain release requirements; not all can be proven from source alone. Do not publish the alpha as a complete auditor.
