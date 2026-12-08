@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 from .security import scan_security
 from .quality import scan_quality, scan_test_quality
 from .routes import scan_routes
+from .performance import scan_performance
 from .config_checks import scan_manifests
 
 CATEGORIES = dict(S='Security', C='Code quality', P='Performance and hosting costs', F='Functional correctness', U='UI, UX and accessibility', D='Production readiness', V='Vibe-code-specific')
@@ -118,6 +119,7 @@ def scan_python(path,text,evaluated,add):
         return
     scan_security(path, tree, evaluated, add)
     scan_quality(path, tree, evaluated, add)
+    scan_performance(path, tree, evaluated, add)
     evaluated.update({'D15','C05','C07','C10','V06'})
     for node in ast.walk(tree):
         if isinstance(node,(ast.FunctionDef,ast.AsyncFunctionDef)):

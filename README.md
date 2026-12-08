@@ -60,6 +60,10 @@ Adds bounded Python AST checks for unreachable statements, identical substantial
 
 Correlates literal fetch/axios API paths and supported HTTP methods with direct Flask route declarations. Missing-route and method-mismatch signals require a single recognized Flask application and no detected unresolved route registrations or skipped files. Blueprints, dynamic URLs, custom converters, proxies, application factories with unresolved registrations and other frameworks need additional analysis. The JavaScript tokenizer is deliberately limited; this is not a complete API contract verifier.
 
+## Performance milestone (0.1.7)
+
+Adds narrow Python AST review signals for ORM queries and outbound HTTP requests in loops, visibly unbounded ORM query chains, and consecutive identical literal GET requests. These are potential performance issues, not measured query counts or hosting bills. No network requests are made by these checks.
+
 ## Roadmap
 
 Add AST/data-flow analysis and integrations for vetted open-source scanners, dependency advisories, language-specific rules, robust coverage/applicability metadata, per-rule positive/negative fixtures, accessible runtime testing on explicitly authorized local apps, stable finding fingerprints and optional local GUI. All 194 checks remain release requirements; not all can be proven from source alone. Do not publish the alpha as a complete auditor.
