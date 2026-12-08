@@ -96,6 +96,10 @@ Run `aftercompile cost examples/workload.json` for monthly resource estimates at
 
 Run `aftercompile benchmark` for targeted synthetic positive and negative cases, and `aftercompile readiness path/to/report.json` to list conservative release blockers. The benchmark is not independent or representative of all projects. The readiness command exits 1 when audit evidence remains insufficient; it does not certify release readiness even if no blockers are reported. Added narrow checks for naive UTC timestamps, explicit request size configuration and missing environment example files. The rule catalogue is still incomplete as an implemented scanner.
 
+## Expanded detectors (0.8.0)
+
+Adds 20 narrow review signals across security, quality, performance, functional correctness, accessibility and deployment. Each has a positive and negative regression fixture; additional tests cover re-exports, intentional unused names and uncertainty. These are not comprehensive implementations of the underlying vulnerability classes. The original 194 catalogue entries are unchanged; the test count is not the rule count.
+
 ## Roadmap
 
 Add AST/data-flow analysis and integrations for vetted open-source scanners, dependency advisories, language-specific rules, robust coverage/applicability metadata, per-rule positive/negative fixtures, accessible runtime testing on explicitly authorized local apps, stable finding fingerprints and optional local GUI. All 194 checks remain release requirements; not all can be proven from source alone. Do not publish the alpha as a complete auditor.

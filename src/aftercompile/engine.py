@@ -19,6 +19,7 @@ from .accessibility import scan_accessibility
 from .deployment import scan_deployment
 from .vibe import scan_vibe
 from .extra_checks import scan_extra, scan_environment
+from .expanded import scan_expanded_python, scan_expanded_html, scan_expanded_configs
 from .config_checks import scan_manifests
 
 CATEGORIES = dict(S='Security', C='Code quality', P='Performance and hosting costs', F='Functional correctness', U='UI, UX and accessibility', D='Production readiness', V='Vibe-code-specific')
@@ -129,6 +130,7 @@ def scan_python(path,text,evaluated,add):
     scan_performance(path, tree, evaluated, add)
     scan_vibe(path, tree, evaluated, add)
     scan_extra(path, tree, evaluated, add)
+    scan_expanded_python(path, tree, evaluated, add)
     evaluated.update({'D15','C05','C07','C10','V06'})
     for node in ast.walk(tree):
         if isinstance(node,(ast.FunctionDef,ast.AsyncFunctionDef)):
@@ -147,6 +149,7 @@ def scan_python(path,text,evaluated,add):
 def scan_html(path,text,names,evaluated,add):
     evaluated.update({'U01','U04','U14','F01'})
     scan_accessibility(path,text,evaluated,add)
+    scan_expanded_html(path,text,evaluated,add)
     page=Page(); page.feed(text); page.close()
     tags=page.tags
     if not any(t=='meta' and a.get('name')=='viewport' for t,a,l in tags):
@@ -190,6 +193,7 @@ def scan(snapshot):
     scan_manifests(snapshot,evaluated,add)
     scan_deployment(snapshot,evaluated,add)
     scan_environment(snapshot,evaluated,add)
+    scan_expanded_configs(snapshot,evaluated,add)
     scan_sources(source,names,evaluated,add)
     scan_test_quality(snapshot,evaluated,add)
     scan_routes(source,snapshot.skipped,evaluated,add)
