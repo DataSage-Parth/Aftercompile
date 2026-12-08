@@ -22,6 +22,7 @@ from .extra_checks import scan_extra, scan_environment
 from .expanded import scan_expanded_python, scan_expanded_html, scan_expanded_configs
 from .config_checks import scan_manifests
 from .advisories import match_advisories
+from .runtime_risks import scan_runtime_risks, scan_local_relationships, scan_client_failures, scan_navigation, scan_error_templates
 from .asset_policy import scan_asset_sizes, match_policy
 from .lifecycle_checks import scan_lifecycle_python, scan_local_api
 from .integrity_checks import scan_integrity_configs, scan_integrity_python, scan_input_handlers, scan_migrations
@@ -145,6 +146,7 @@ def scan_python(path,text,evaluated,add):
     scan_consistency_python(path, tree, evaluated, add)
     scan_integrity_python(path, tree, evaluated, add)
     scan_lifecycle_python(path, tree, evaluated, add)
+    scan_runtime_risks(path, tree, evaluated, add)
     evaluated.update({'D15','C05','C07','C10','V06'})
     for node in ast.walk(tree):
         if isinstance(node,(ast.FunctionDef,ast.AsyncFunctionDef)):
@@ -226,6 +228,10 @@ def scan(snapshot, advisories=None, policy=None):
     scan_duplicate_routes(source,snapshot.skipped,evaluated,add)
     scan_migrations(source,names,snapshot.skipped,evaluated,add)
     scan_local_api(source,snapshot.skipped,evaluated,add)
+    scan_local_relationships(source,snapshot.skipped,evaluated,add)
+    scan_client_failures(source,evaluated,add)
+    scan_navigation(source,evaluated,add)
+    scan_error_templates(source,names,snapshot.skipped,evaluated,add)
     advisory_metadata = match_advisories(snapshot,advisories,evaluated,add) if advisories is not None else None
     policy_metadata = match_policy(snapshot,policy,evaluated,add) if policy is not None else None
     unique = {}

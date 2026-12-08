@@ -118,7 +118,7 @@ Adds seven targeted detectors for internal routes without visible access guards,
 
 ## Coverage ledger
 
-See [remaining rule gaps](docs/coverage.md) for the 37 rule IDs without initial detector logic and their proposed evidence requirements. This inventory is separate from per-scan evaluated counts and does not establish readiness.
+See [remaining rule gaps](docs/coverage.md) for the 29 rule IDs without initial detector logic and their proposed evidence requirements. This inventory is separate from per-scan evaluated counts and does not establish readiness.
 
 ## Offline dependency evidence and integrity signals (0.8.5)
 
@@ -131,6 +131,10 @@ Adds five bounded signals for disabled monitoring configuration, enabled persona
 ## Asset measurements and dependency policy (0.8.7)
 
 Uses bounded file inventory metadata to flag large candidate JavaScript and image assets without opening binary content. This is uncompressed size, not browser transfer size or measured image quality; excluded build directories remain excluded. Optional `--dependency-policy examples/dependency-policy.json` matches exact resolved versions to user-supplied unsupported-version, provenance-risk and licence-policy records. The example is fictional. No registry, licence database or lifecycle source is queried and unmatched records remain unverified.
+
+## Runtime-risk review signals (0.8.8)
+
+Adds eight narrow review signals for direct route-parameter object lookups, unsynchronized-looking global updates, consecutive identical literal ORM inserts, direct unhandled HTTP operations, standalone fetch rejection handling, missing local relationship fields, inconsistent named navigation and unregistered conventional 404 templates. Authorization, synchronization, database constraints, browser behavior and error handling must still be verified in the actual application.
 
 ## Roadmap
 
