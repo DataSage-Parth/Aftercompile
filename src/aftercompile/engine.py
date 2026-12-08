@@ -22,6 +22,7 @@ from .extra_checks import scan_extra, scan_environment
 from .expanded import scan_expanded_python, scan_expanded_html, scan_expanded_configs
 from .config_checks import scan_manifests
 from .advisories import match_advisories
+from .asset_policy import scan_asset_sizes, match_policy
 from .lifecycle_checks import scan_lifecycle_python, scan_local_api
 from .integrity_checks import scan_integrity_configs, scan_integrity_python, scan_input_handlers, scan_migrations
 from .consistency_checks import scan_consistency_python, scan_duplicate_routes, scan_contrast
@@ -196,7 +197,7 @@ def scan_sources(source,names,evaluated,add):
             scan_html(path,text,names,evaluated,add)
 
 
-def scan(snapshot, advisories=None):
+def scan(snapshot, advisories=None, policy=None):
     rules = json.loads(files('aftercompile').joinpath('rules.json').read_text(encoding='utf-8'))
     findings = []
     evaluated = set()
@@ -206,6 +207,7 @@ def scan(snapshot, advisories=None):
     def add(rid,path,line,severity,explanation,remediation,confidence='medium',evidence_kind='heuristic'):
         findings.append(Finding(rid,path,line,severity,confidence,explanation,remediation,evidence_kind))
     scan_patterns(snapshot,evaluated,add)
+    scan_asset_sizes(snapshot,evaluated,add)
     scan_structure(names,evaluated,complete,add)
     scan_manifests(snapshot,evaluated,add)
     scan_deployment(snapshot,evaluated,add)
@@ -225,6 +227,7 @@ def scan(snapshot, advisories=None):
     scan_migrations(source,names,snapshot.skipped,evaluated,add)
     scan_local_api(source,snapshot.skipped,evaluated,add)
     advisory_metadata = match_advisories(snapshot,advisories,evaluated,add) if advisories is not None else None
+    policy_metadata = match_policy(snapshot,policy,evaluated,add) if policy is not None else None
     unique = {}
     severity_order = {'low': 0, 'medium': 1, 'high': 2, 'critical': 3}
     evidence_order = {'heuristic': 0, 'local_data_flow': 1}
@@ -248,5 +251,5 @@ def scan(snapshot, advisories=None):
         by_rule[f.rule_id].append(item)
     for rule in rules:
         rid=rule['id']; hits=by_rule[rid]
-        rule.update(category=CATEGORIES[rid[0]],status=('needs_review' if hits else 'no_issue_detected' if rid in complete and not snapshot.skipped else 'no_signal' if rid in evaluated else 'not_verified'),findings=hits,method='user-supplied advisory evidence' if rid == 'S51' and hits else 'bounded static heuristic' if rid in evaluated else 'not implemented or requires additional evidence')
-    return {'schema_version':1,'scanner_version':__version__,'advisory_input':advisory_metadata,'files_read':len(snapshot.files),'files_skipped':snapshot.skipped,'rules':rules,'finding_count':len(findings),'summary':{s:sum(r['status']==s for r in rules) for s in ['needs_review','no_issue_detected','no_signal','not_verified']},'catalogue_count':len(rules),'rules_evaluated':len(evaluated)}
+        rule.update(category=CATEGORIES[rid[0]],status=('needs_review' if hits else 'no_issue_detected' if rid in complete and not snapshot.skipped else 'no_signal' if rid in evaluated else 'not_verified'),findings=hits,method='user-supplied dependency policy' if rid in {'S52','S53','D22'} and hits else 'user-supplied advisory evidence' if rid == 'S51' and hits else 'bounded static heuristic' if rid in evaluated else 'not implemented or requires additional evidence')
+    return {'schema_version':1,'scanner_version':__version__,'advisory_input':advisory_metadata,'dependency_policy':policy_metadata,'files_read':len(snapshot.files),'files_skipped':snapshot.skipped,'rules':rules,'finding_count':len(findings),'summary':{s:sum(r['status']==s for r in rules) for s in ['needs_review','no_issue_detected','no_signal','not_verified']},'catalogue_count':len(rules),'rules_evaluated':len(evaluated)}

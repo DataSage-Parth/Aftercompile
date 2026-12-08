@@ -29,6 +29,7 @@ def main(argv=None):
     sub=parser.add_subparsers(dest='command',required=True)
     run=sub.add_parser('scan',help='Scan a directory or ZIP archive')
     run.add_argument('target'); run.add_argument('-o','--output',default='audit-results')
+    run.add_argument('--dependency-policy',help='Optional local exact-version dependency policy JSON')
     run.add_argument('--advisories',help='Optional local exact-version advisory JSON')
     run.add_argument('--fail-on-high',action='store_true',help='Return 1 for high/critical signals (review required)')
     mapping=sub.add_parser('map',help='Build a static architecture inventory')
@@ -78,7 +79,7 @@ def main(argv=None):
             before,after=items(args.before),items(args.after)
             print(json.dumps({'no_longer_reported':sorted(before-after),'newly_reported':sorted(after-before),'unchanged':sorted(before&after),'note':'Line shifts can change identity; disappearance is not proof of a fix.'},indent=2))
             return 0
-        result=scan(load(args.target),advisories=read_audit(args.advisories) if args.advisories else None); generate(result,args.output)
+        result=scan(load(args.target),advisories=read_audit(args.advisories) if args.advisories else None,policy=read_audit(args.dependency_policy) if args.dependency_policy else None); generate(result,args.output)
         print(f"{result['catalogue_count']} catalogue entries | {result['rules_evaluated']} evaluated | {result['finding_count']} findings")
         print('Status:',json.dumps(result['summary']))
         print('Reports written to',Path(args.output).resolve())

@@ -118,7 +118,7 @@ Adds seven targeted detectors for internal routes without visible access guards,
 
 ## Coverage ledger
 
-See [remaining rule gaps](docs/coverage.md) for the 42 rule IDs without initial detector logic and their proposed evidence requirements. This inventory is separate from per-scan evaluated counts and does not establish readiness.
+See [remaining rule gaps](docs/coverage.md) for the 37 rule IDs without initial detector logic and their proposed evidence requirements. This inventory is separate from per-scan evaluated counts and does not establish readiness.
 
 ## Offline dependency evidence and integrity signals (0.8.5)
 
@@ -127,6 +127,10 @@ Use `aftercompile scan project.zip --advisories advisories.json -o audit-results
 ## Lifecycle review (0.8.6)
 
 Adds five bounded signals for disabled monitoring configuration, enabled personal-data collection in monitoring, incompatible literal operand types, explicitly contradictory mock/live labels and missing declarations in narrowly supported local import contracts. Dynamic modules, actual data provenance and deployed monitoring remain unverified.
+
+## Asset measurements and dependency policy (0.8.7)
+
+Uses bounded file inventory metadata to flag large candidate JavaScript and image assets without opening binary content. This is uncompressed size, not browser transfer size or measured image quality; excluded build directories remain excluded. Optional `--dependency-policy examples/dependency-policy.json` matches exact resolved versions to user-supplied unsupported-version, provenance-risk and licence-policy records. The example is fictional. No registry, licence database or lifecycle source is queried and unmatched records remain unverified.
 
 ## Roadmap
 

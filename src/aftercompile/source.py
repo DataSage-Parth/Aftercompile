@@ -1,5 +1,5 @@
 """Read bounded source text without extracting ZIPs or executing code."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 import os
 import stat
@@ -16,6 +16,7 @@ class Snapshot:
     files: dict[str, str]
     names: set[str]
     skipped: int = 0
+    sizes: dict[str, int] = field(default_factory=dict)
 
 
 def safe_name(name):
@@ -70,7 +71,7 @@ def read_zip(target, add):
 
 def load(target):
     target = Path(target)
-    files, names = {}, set()
+    files, names, sizes = {}, set(), {}
     total = count = skipped = 0
     def add(name, size, reader):
         nonlocal total, count, skipped
@@ -82,6 +83,7 @@ def load(target):
         if name in names:
             raise ValueError('Duplicate source path')
         names.add(name)
+        sizes[name] = size
         if not is_text(name):
             return
         if size > MAX_FILE or total + size > MAX_TOTAL:
@@ -105,6 +107,7 @@ def load(target):
         if len(roots) == 1 and names and all('/' in p for p in names):
             files = {p.split('/',1)[1]: v for p,v in files.items()}
             names = {p.split('/',1)[1] for p in names}
+            sizes = {p.split('/',1)[1]: v for p,v in sizes.items()}
     else:
         raise ValueError('Provide a directory or valid ZIP file')
-    return Snapshot(files, names, skipped)
+    return Snapshot(files, names, skipped, sizes)
