@@ -5,7 +5,7 @@ from io import BytesIO
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
-from reportlab.platypus import SimpleDocTemplate, Paragraph, LongTable, TableStyle
+from reportlab.platypus import SimpleDocTemplate, Paragraph, LongTable, TableStyle, PageBreak
 
 NAVY = colors.HexColor("#213b50")
 TEAL = colors.HexColor("#126c66")
@@ -67,7 +67,7 @@ def page_chrome(canvas, doc):
     canvas.drawRightString(width - 42, 23, f"Page {doc.page}")
     canvas.restoreState()
 
-def render_pdf(report, entries, intro, evidence_inputs):
+def render_pdf(report, entries, intro, evidence_inputs, master):
     buffer = BytesIO()
     doc = SimpleDocTemplate(buffer, pagesize=A4, leftMargin=42, rightMargin=42,
                             topMargin=47, bottomMargin=48, title="Aftercompile audit report",
@@ -98,13 +98,15 @@ def render_pdf(report, entries, intro, evidence_inputs):
     if not supplied:
         story.append(paragraph("No optional external evidence supplied."))
     story.append(paragraph("Findings - priority order", "heading"))
-    for rule, finding in entries:
+    for fid, rule, finding, explanation in entries:
         story.extend([
-            paragraph(rule["id"] + " - " + rule["name"], "finding"),
+            paragraph(fid + " | " + rule["id"] + " - " + rule["name"], "finding"),
             paragraph(f'{finding["severity"]} / {finding["confidence"]} confidence / {finding.get("evidence_kind", "heuristic")}', "small"),
             paragraph(f'Location: {finding["path"]}:{finding["line"]}', "small"),
-            paragraph("Evidence: " + finding["explanation"]),
+            paragraph("In simple English: " + explanation),
+            paragraph("What the scanner noticed: " + finding["explanation"]),
             paragraph("Suggested fix: " + finding["remediation"]),
+            paragraph("Verify the evidence in the actual code before changing it.", "small"),
         ])
     if not entries:
         story.append(paragraph("No findings from implemented checks. This does not establish deployment readiness."))
@@ -118,5 +120,9 @@ def render_pdf(report, entries, intro, evidence_inputs):
                     for r in report["rules"] if r["category"] == category)
     story.append(grid(["Rule", "Check", "Status", "Method"], rows,
                       [width * .10, width * .43, width * .20, width * .27], section_rows))
+    story.extend([PageBreak(), paragraph("Master remediation prompt", "title"),
+                  paragraph("Copy this complete prompt into your coding agent, or use master_fix_prompt.md.")])
+    for block in master:
+        story.append(paragraph(block))
     doc.build(story, onFirstPage=page_chrome, onLaterPages=page_chrome)
     return buffer.getvalue()

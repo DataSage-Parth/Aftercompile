@@ -166,6 +166,10 @@ Published on December 8, 2026. Both wheel and source distribution uploaded via [
 
 Running `aftercompile scan .` creates an `aftercompile/` folder inside the scanned directory, with `report.html`, `report.pdf`, `report.json`, `report.md` and `master_fix_prompt.md`. For ZIP inputs, the folder is created next to the archive. Repeat scans preserve the first report and write into numbered `run-0002` subfolders. Explicit `-o` remains supported. Only recognized report artifact names are skipped in subsequent directory and ZIP scans; other source files remain eligible. PDF rendering is local using ReportLab, a new runtime dependency. Non-ASCII PDF text is represented by escapes; JSON and HTML preserve original Unicode. This feature requires v0.9.3, not the already published v0.9.2.
 
+## Beginner-friendly reports and complete repair prompt (0.9.4, development)
+
+Each reported finding has a stable ID within the report, a two-sentence rule-specific plain-English explanation, observed evidence, suggested remediation and an explicit verification reminder. HTML, PDF and Markdown share the same finding list. The PDF and HTML end with the full master remediation prompt, also available as `master_fix_prompt.md`. It includes every finding location, grouped related evidence, unresolved rule IDs, verification and testing instructions, and safeguards against blindly rewriting or disabling protections. Explanations are curated offline for all 194 rule definitions; they are not AI-generated diagnoses of the submitted code. Unverified checks require evidence, not automatic fixes. Version 0.9.4 is not yet published.
+
 ## Roadmap
 
 Add AST/data-flow analysis and integrations for vetted open-source scanners, dependency advisories, language-specific rules, robust coverage/applicability metadata, per-rule positive/negative fixtures, accessible runtime testing on explicitly authorized local apps, stable finding fingerprints and optional local GUI. All 194 checks remain release requirements; not all can be proven from source alone. Do not publish the alpha as a complete auditor.
