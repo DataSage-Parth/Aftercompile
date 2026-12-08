@@ -1,19 +1,21 @@
 # Aftercompile
 
+[PyPI v0.9.2](https://pypi.org/project/aftercompile/0.9.2/) · [Documentation](https://datasage-parth.github.io/Aftercompile/) · [CI](https://github.com/DataSage-Parth/Aftercompile/actions) · MIT licence
+
 **It runs. But is it ready?**
 
 A free, local-first auditing toolkit for AI-generated applications. Scan a source folder or ZIP before deployment, get evidence-based findings and coding-agent remediation prompts. No project code is executed and no source is uploaded by the scanner.
 
 ## Quick start
 
-Python 3.10+ and pip are required. From this extracted directory:
+Python 3.10+ and pip are required. Install the published alpha from PyPI:
 
 ```sh
-python -m pip install .
+python -m pip install aftercompile
 aftercompile scan /path/to/project.zip --output audit-results
 ```
 
-Windows users can use `py -m pip install .`. Alternatively, from the source directory, set `PYTHONPATH=src` or install the package and run `python -m aftercompile`. Choose a new output directory on each scan. Open `report.html`, or provide `report.md` and `master_fix_prompt.md` to your coding agent. Review all edits and run your own tests.
+Windows users can use `py -m pip install aftercompile`. For development, clone the repository and run `python -m pip install -e '.[dev]'` from its root. Alternatively, from the source directory, set `PYTHONPATH=src` or install the package and run `python -m aftercompile`. Choose a new output directory on each scan. Open `report.html`, or provide `report.md` and `master_fix_prompt.md` to your coding agent. Review all edits and run your own tests.
 
 ```sh
 aftercompile compare before/report.json after/report.json
@@ -27,7 +29,7 @@ The 194 original requirements are preserved in `src/aftercompile/rules.json`. Th
 
 ## Documentation site
 
-Open `docs/index.html` directly. The GitHub repository button is added by `python configure_site.py https://github.com/OWNER/REPO` after choosing/creating a repository. Publish the `docs` directory with GitHub Pages. The site is static and has no forms, trackers, JavaScript or backend. No account or paid AI API is required. The GitHub repository is configured. The Python package has not been published to PyPI.
+Open `docs/index.html` directly. The GitHub repository button is added by `python configure_site.py https://github.com/OWNER/REPO` after choosing/creating a repository. Publish the `docs` directory with GitHub Pages. The site is static and has no forms, trackers, JavaScript or backend. No account or paid AI API is required. The GitHub repository is configured. The Python package is published on [PyPI](https://pypi.org/project/aftercompile/0.9.2/) using GitHub Actions Trusted Publishing. Version 0.9.2 was installed and benchmark-tested in a fresh Windows virtual environment.
 
 ## Tests
 
@@ -155,6 +157,10 @@ Adds the remaining ten rule paths: S13, S20, S54, C14, C15, C23, F10, F11, D09 a
 ## Release candidate (0.9.1)
 
 The HTML report now separates status, prioritized findings, evidence inputs and rule methods in a responsive, script-free dashboard. Architecture inventory nodes are capped across all component types. The [release checklist](docs/release.md) explains package builds, installed-wheel smoke tests, self-audit and publication prerequisites. This remains an alpha; independent real-world accuracy validation and PyPI publication are not established.
+
+## Public alpha release (0.9.2)
+
+Published on December 8, 2026. Both wheel and source distribution uploaded via [Trusted Publishing](https://github.com/DataSage-Parth/Aftercompile/actions/runs/48010022385). The release has 397 passing automated tests and 34 passing targeted synthetic benchmark cases, with 17 true positives and 17 true negatives. These are not independent real-world accuracy measurements.
 
 ## Roadmap
 
