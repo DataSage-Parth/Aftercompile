@@ -21,6 +21,8 @@ from .vibe import scan_vibe
 from .extra_checks import scan_extra, scan_environment
 from .expanded import scan_expanded_python, scan_expanded_html, scan_expanded_configs
 from .config_checks import scan_manifests
+from .advisories import match_advisories
+from .integrity_checks import scan_integrity_configs, scan_integrity_python, scan_input_handlers, scan_migrations
 from .consistency_checks import scan_consistency_python, scan_duplicate_routes, scan_contrast
 from .workload_checks import scan_workload_python, scan_cycles
 from .functional_checks import scan_functional_python, scan_functional_html, scan_form_routes, scan_project_configs
@@ -139,6 +141,7 @@ def scan_python(path,text,evaluated,add):
     scan_workload_python(path, tree, evaluated, add)
     scan_functional_python(path, tree, evaluated, add)
     scan_consistency_python(path, tree, evaluated, add)
+    scan_integrity_python(path, tree, evaluated, add)
     evaluated.update({'D15','C05','C07','C10','V06'})
     for node in ast.walk(tree):
         if isinstance(node,(ast.FunctionDef,ast.AsyncFunctionDef)):
@@ -161,6 +164,7 @@ def scan_html(path,text,names,evaluated,add):
     scan_final_html(path,text,evaluated,add)
     scan_functional_html(path,text,evaluated,add)
     scan_contrast(path,text,evaluated,add)
+    scan_input_handlers(path,text,evaluated,add)
     page=Page(); page.feed(text); page.close()
     tags=page.tags
     if not any(t=='meta' and a.get('name')=='viewport' for t,a,l in tags):
@@ -190,7 +194,7 @@ def scan_sources(source,names,evaluated,add):
             scan_html(path,text,names,evaluated,add)
 
 
-def scan(snapshot):
+def scan(snapshot, advisories=None):
     rules = json.loads(files('aftercompile').joinpath('rules.json').read_text(encoding='utf-8'))
     findings = []
     evaluated = set()
@@ -207,6 +211,7 @@ def scan(snapshot):
     scan_expanded_configs(snapshot,evaluated,add)
     scan_final_configs(snapshot,evaluated,add)
     scan_project_configs(snapshot,evaluated,add)
+    scan_integrity_configs(snapshot,evaluated,add)
     scan_sources(source,names,evaluated,add)
     scan_test_quality(snapshot,evaluated,add)
     scan_routes(source,snapshot.skipped,evaluated,add)
@@ -215,6 +220,8 @@ def scan(snapshot):
     scan_cycles(source,snapshot.skipped,evaluated,add)
     scan_form_routes(source,snapshot.skipped,evaluated,add)
     scan_duplicate_routes(source,snapshot.skipped,evaluated,add)
+    scan_migrations(source,names,snapshot.skipped,evaluated,add)
+    advisory_metadata = match_advisories(snapshot,advisories,evaluated,add) if advisories is not None else None
     unique = {}
     severity_order = {'low': 0, 'medium': 1, 'high': 2, 'critical': 3}
     evidence_order = {'heuristic': 0, 'local_data_flow': 1}
@@ -238,5 +245,5 @@ def scan(snapshot):
         by_rule[f.rule_id].append(item)
     for rule in rules:
         rid=rule['id']; hits=by_rule[rid]
-        rule.update(category=CATEGORIES[rid[0]],status=('needs_review' if hits else 'no_issue_detected' if rid in complete and not snapshot.skipped else 'no_signal' if rid in evaluated else 'not_verified'),findings=hits,method='bounded static heuristic' if rid in evaluated else 'not implemented or requires additional evidence')
-    return {'schema_version':1,'scanner_version':__version__,'files_read':len(snapshot.files),'files_skipped':snapshot.skipped,'rules':rules,'finding_count':len(findings),'summary':{s:sum(r['status']==s for r in rules) for s in ['needs_review','no_issue_detected','no_signal','not_verified']},'catalogue_count':len(rules),'rules_evaluated':len(evaluated)}
+        rule.update(category=CATEGORIES[rid[0]],status=('needs_review' if hits else 'no_issue_detected' if rid in complete and not snapshot.skipped else 'no_signal' if rid in evaluated else 'not_verified'),findings=hits,method='user-supplied advisory evidence' if rid == 'S51' and hits else 'bounded static heuristic' if rid in evaluated else 'not implemented or requires additional evidence')
+    return {'schema_version':1,'scanner_version':__version__,'advisory_input':advisory_metadata,'files_read':len(snapshot.files),'files_skipped':snapshot.skipped,'rules':rules,'finding_count':len(findings),'summary':{s:sum(r['status']==s for r in rules) for s in ['needs_review','no_issue_detected','no_signal','not_verified']},'catalogue_count':len(rules),'rules_evaluated':len(evaluated)}

@@ -118,7 +118,11 @@ Adds seven targeted detectors for internal routes without visible access guards,
 
 ## Coverage ledger
 
-See [remaining rule gaps](docs/coverage.md) for the 53 rule IDs without initial detector logic and their proposed evidence requirements. This inventory is separate from per-scan evaluated counts and does not establish readiness.
+See [remaining rule gaps](docs/coverage.md) for the 47 rule IDs without initial detector logic and their proposed evidence requirements. This inventory is separate from per-scan evaluated counts and does not establish readiness.
+
+## Offline dependency evidence and integrity signals (0.8.5)
+
+Use `aftercompile scan project.zip --advisories advisories.json -o audit-results` to match exact pinned PyPI and npm lockfile versions against user-supplied dated records. See `examples/advisories.json` for a fictional schema example. This is not a live advisory feed; authenticity, completeness, version ranges and no-match cases remain unverified. Added signals for broad CI write permissions, varying literal success response shapes, literal zero divisors, direct search fetch handlers and conventional migration gaps.
 
 ## Roadmap
 
