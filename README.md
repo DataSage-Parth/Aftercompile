@@ -112,6 +112,10 @@ Adds nine targeted review signals including direct mutual module imports, reques
 
 Adds eight targeted signals: explicitly nonunique account identifiers, explicitly unindexed foreign keys, unfiltered ORM deletes in DELETE handlers, fixed storage configuration, destructive forms lacking visible confirmation, unnamed progress indicators, missing literal API form targets and mixed frontend framework dependencies. Static evidence is not proof of runtime behavior or database schema. Existing table constraints, external event handlers and intentional multi-framework migrations require review.
 
+## Consistency and authorization signals (0.8.4)
+
+Adds seven targeted detectors for internal routes without visible access guards, unguarded numeric conversion of request fields, mixed login/JWT decorators, contradictory literal string conditions, outdated Python imports, duplicate route registrations and identical literal foreground/background colors. Findings are low-confidence context-dependent review signals; neither authorization nor computed accessibility is established by source analysis alone.
+
 ## Roadmap
 
 Add AST/data-flow analysis and integrations for vetted open-source scanners, dependency advisories, language-specific rules, robust coverage/applicability metadata, per-rule positive/negative fixtures, accessible runtime testing on explicitly authorized local apps, stable finding fingerprints and optional local GUI. All 194 checks remain release requirements; not all can be proven from source alone. Do not publish the alpha as a complete auditor.
