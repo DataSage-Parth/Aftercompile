@@ -39,3 +39,23 @@ def test_branch_invalidates_straight_line_evidence():
 def test_fstring_propagation():
     source = PREFIX + 'def route():\n    filename = request.args["file"]\n    path = f"uploads/{filename}"\n    open(path)'
     assert any("Request-derived value" in f["explanation"] for f in findings("S29", source))
+
+
+@pytest.mark.parametrize("rule,body", [
+    ("S33", 'value = request.args["template"]\n    render_template_string(value)'),
+    ("S35", 'value = request.form["value"]\n    eval(value)'),
+    ("S28", 'value = request.form["value"]\n    os.system(value)'),
+])
+def test_overlapping_heuristic_preserves_flow_evidence(rule, body):
+    source = PREFIX + "import os\ndef route():\n    " + body
+    hits = findings(rule, source)
+    assert len(hits) == 1
+    assert hits[0]["severity"] == "high"
+    assert hits[0]["evidence_kind"] == "local_data_flow"
+    assert "Request-derived value from line" in hits[0]["explanation"]
+
+
+def test_heuristic_only_evidence_is_retained():
+    hits = findings("S35", "eval(value)")
+    assert len(hits) == 1
+    assert hits[0]["evidence_kind"] == "heuristic"

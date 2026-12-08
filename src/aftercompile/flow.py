@@ -86,7 +86,7 @@ def review_expression(path, value, tracked, requests, aliases, direct_request, e
         evaluated.add(rid)
         line = origin(argument_node, tracked, requests, direct_request)
         if line is not None:
-            add(rid, path, call.lineno, "high", f"Request-derived value from line {line} reaches {operation} through a supported local expression; intervening policy is not fully verified.", fix, "medium")
+            add(rid, path, call.lineno, "high", f"Request-derived value from line {line} reaches {operation} through a supported local expression; intervening policy is not fully verified.", fix, "medium", evidence_kind="local_data_flow")
 
 def statement_value(statement):
     if isinstance(statement, (ast.Assign, ast.AnnAssign, ast.Expr, ast.Return)):

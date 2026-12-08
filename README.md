@@ -76,6 +76,10 @@ Adds bounded Python AST signals for broad exception handlers that return success
 
 Adds bounded straight-line request-to-operation evidence for Flask request values passed through local variables, string concatenation and formatted strings to SQL execution, outbound HTTP, file operations, redirects, template compilation and dynamic execution. Unknown transformations, branches, nested expressions with independent scopes, and cross-function or cross-file data flow remain unresolved. Findings are review signals, not demonstrated exploits; a missing finding does not prove safety. The 194-entry catalogue remains a release target, not a completed implementation. Use `aftercompile --version` to identify the installed scanner.
 
+## Evidence prioritization (0.2.1)
+
+When multiple detectors report the same rule, file and line, the highest severity is retained. At equal severity, supported local data-flow evidence takes precedence over a generic heuristic, preserving the source line in the explanation. JSON findings include an additive `evidence_kind` field. This does not increase confidence beyond the supported analysis.
+
 ## Roadmap
 
 Add AST/data-flow analysis and integrations for vetted open-source scanners, dependency advisories, language-specific rules, robust coverage/applicability metadata, per-rule positive/negative fixtures, accessible runtime testing on explicitly authorized local apps, stable finding fingerprints and optional local GUI. All 194 checks remain release requirements; not all can be proven from source alone. Do not publish the alpha as a complete auditor.

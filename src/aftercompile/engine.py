@@ -32,6 +32,7 @@ class Finding:
     confidence: str
     explanation: str
     remediation: str
+    evidence_kind: str = 'heuristic'
 
 # (extensions, pattern, severity, explanation, remediation). Patterns are signals;
 # no raw code/credential values are included in reports.
@@ -178,8 +179,8 @@ def scan(snapshot):
     complete = set()
     names = snapshot.names
     source = {n:t for n,t in snapshot.files.items() if PurePosixPath(n).suffix.lower() in SOURCE and not any(p in {'tests','examples'} for p in PurePosixPath(n).parts)}
-    def add(rid,path,line,severity,explanation,remediation,confidence='medium'):
-        findings.append(Finding(rid,path,line,severity,confidence,explanation,remediation))
+    def add(rid,path,line,severity,explanation,remediation,confidence='medium',evidence_kind='heuristic'):
+        findings.append(Finding(rid,path,line,severity,confidence,explanation,remediation,evidence_kind))
     scan_patterns(snapshot,evaluated,add)
     scan_structure(names,evaluated,complete,add)
     scan_manifests(snapshot,evaluated,add)
@@ -189,10 +190,13 @@ def scan(snapshot):
     scan_routes(source,snapshot.skipped,evaluated,add)
     unique = {}
     severity_order = {'low': 0, 'medium': 1, 'high': 2, 'critical': 3}
+    evidence_order = {'heuristic': 0, 'local_data_flow': 1}
+    def rank(finding):
+        return severity_order[finding.severity], evidence_order.get(finding.evidence_kind, 0)
     for finding in findings:
         key = (finding.rule_id, finding.path, finding.line)
         previous = unique.get(key)
-        if previous is None or severity_order[finding.severity] > severity_order[previous.severity]:
+        if previous is None or rank(finding) > rank(previous):
             unique[key] = finding
     findings=sorted(unique.values(),key=lambda f:(f.rule_id,f.path,f.line))
     by_rule={r['id']:[] for r in rules}
