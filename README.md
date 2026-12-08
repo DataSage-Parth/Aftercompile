@@ -100,6 +100,10 @@ Run `aftercompile benchmark` for targeted synthetic positive and negative cases,
 
 Adds 20 narrow review signals across security, quality, performance, functional correctness, accessibility and deployment. Each has a positive and negative regression fixture; additional tests cover re-exports, intentional unused names and uncertainty. These are not comprehensive implementations of the underlying vulnerability classes. The original 194 catalogue entries are unchanged; the test count is not the rule count.
 
+## Additional review signals (0.8.1)
+
+Adds 12 bounded detectors for disabled throttling and header protection, disabled logging, AI calls in loops and explicit null token limits, static buttons, disabled native form validation, large fixed inline widths, production environment and server reload settings, conventional health endpoints and explicit relative imports. These remain review signals; application behavior and platform policies require evidence. No external services or project execution are used.
+
 ## Roadmap
 
 Add AST/data-flow analysis and integrations for vetted open-source scanners, dependency advisories, language-specific rules, robust coverage/applicability metadata, per-rule positive/negative fixtures, accessible runtime testing on explicitly authorized local apps, stable finding fingerprints and optional local GUI. All 194 checks remain release requirements; not all can be proven from source alone. Do not publish the alpha as a complete auditor.

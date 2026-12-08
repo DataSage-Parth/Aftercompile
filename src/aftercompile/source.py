@@ -29,7 +29,7 @@ def excluded(name):
 
 def is_text(name):
     p = PurePosixPath(name)
-    return p.suffix.lower() in TEXT or p.name.lower() in {'dockerfile', 'makefile', 'license', 'pipfile', '.gitignore', '.env', '.env.example'} or p.name.startswith('.env.') or p.name.lower().startswith('dockerfile.')
+    return p.suffix.lower() in TEXT or p.name.lower() in {'dockerfile', 'makefile', 'procfile', 'license', 'pipfile', '.gitignore', '.env', '.env.example'} or p.name.startswith('.env.') or p.name.lower().startswith('dockerfile.')
 
 
 def read_directory(target, add):
