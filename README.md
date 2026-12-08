@@ -174,6 +174,10 @@ Each reported finding has a stable ID within the report, a two-sentence rule-spe
 
 The v0.9.4 report uses a consistent navy, teal and slate palette with separate critical, high, medium and low severity treatments. A summary precedes grouped findings, full rule coverage and the master remediation prompt. Every finding ID and original location is retained; groups combine only matching severity, confidence, evidence and remediation. User-facing labels are Explanation and Suggested fix. HTML keeps technical evidence expandable; PDF keeps it visible but secondary.
 
+## Open and download reports (0.9.4)
+
+After a completed scan, Aftercompile opens the generated `report.html` in your default browser on supported desktop environments. The Download PDF link at the bottom downloads the already-generated `report.pdf` from the same report directory. Some browsers preview local PDFs instead; use their save/download control in that case. If a browser is unavailable, the scan still succeeds and prints the report path. Use `aftercompile scan . --no-open` to disable automatic opening in scripts. The existing `--fail-on-high` exit code is preserved.
+
 ## Roadmap
 
 Add AST/data-flow analysis and integrations for vetted open-source scanners, dependency advisories, language-specific rules, robust coverage/applicability metadata, per-rule positive/negative fixtures, accessible runtime testing on explicitly authorized local apps, stable finding fingerprints and optional local GUI. All 194 checks remain release requirements; not all can be proven from source alone. Do not publish the alpha as a complete auditor.

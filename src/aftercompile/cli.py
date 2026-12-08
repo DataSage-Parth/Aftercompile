@@ -8,6 +8,7 @@ from .source import load
 from .engine import scan
 from .report import generate
 from .outputs import default_output
+from .browser import open_report
 from .architecture import build_architecture, write_architecture
 from .requirements import load_spec, verify_requirements, write_requirements
 from .cost import estimate
@@ -35,6 +36,7 @@ def main(argv=None):
     run.add_argument('--runtime-measurements',help='Optional local measured workload and budget JSON')
     run.add_argument('--dependency-policy',help='Optional local exact-version dependency policy JSON')
     run.add_argument('--advisories',help='Optional local exact-version advisory JSON')
+    run.add_argument('--no-open',action='store_true',help='Do not automatically open the generated HTML report')
     run.add_argument('--fail-on-high',action='store_true',help='Return 1 for high/critical signals (review required)')
     mapping=sub.add_parser('map',help='Build a static architecture inventory')
     mapping.add_argument('target'); mapping.add_argument('-o','--output',default='architecture-results')
@@ -88,6 +90,11 @@ def main(argv=None):
         print(f"{result['catalogue_count']} catalogue entries | {result['rules_evaluated']} evaluated | {result['finding_count']} findings")
         print('Status:',json.dumps(result['summary']))
         print('Reports written to',output.resolve())
+        if not args.no_open:
+            if open_report(output):
+                print('Opened HTML report in your default browser.')
+            else:
+                print('Open manually:', (output / 'report.html').resolve())
         if args.fail_on_high and any(f['severity'] in {'high','critical'} for r in result['rules'] for f in r['findings']): return 1
         return 0
     except (OSError,ValueError,RuntimeError,KeyError,zipfile.BadZipFile) as e:

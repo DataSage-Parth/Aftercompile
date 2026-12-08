@@ -57,11 +57,11 @@ def test_archive_and_outputs(tmp_path):
     s=load(p)
     assert 'app.py' in s.files
     out=tmp_path/'out'
-    assert main(['scan',str(p),'-o',str(out),'--fail-on-high'])==1
+    assert main(['scan',str(p),'-o',str(out),'--fail-on-high','--no-open'])==1
     assert set(x.name for x in out.iterdir())=={'report.html','report.pdf','report.md','report.json','master_fix_prompt.md'}
     for f in out.iterdir():
         assert b'SYNTHETIC0123456789' not in f.read_bytes()
-    assert main(['scan',str(p),'-o',str(out)])==2
+    assert main(['scan',str(p),'-o',str(out),'--no-open'])==2
 
 
 def test_report_escapes_paths(tmp_path):

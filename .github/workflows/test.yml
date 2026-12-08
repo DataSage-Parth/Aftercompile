@@ -34,8 +34,8 @@ jobs:
           "$VENV/bin/python" -m pip install dist/*.whl
           "$VENV/bin/aftercompile" --version
           "$VENV/bin/aftercompile" benchmark > "$RUNNER_TEMP/aftercompile-benchmark.json"
-          "$VENV/bin/aftercompile" scan examples/demo -o "$RUNNER_TEMP/aftercompile-demo"
-          "$VENV/bin/aftercompile" scan . -o "$RUNNER_TEMP/aftercompile-self-audit"
+          "$VENV/bin/aftercompile" scan examples/demo --no-open -o "$RUNNER_TEMP/aftercompile-demo"
+          "$VENV/bin/aftercompile" scan . --no-open -o "$RUNNER_TEMP/aftercompile-self-audit"
           "$VENV/bin/python" -c 'import json,sys; d=json.load(open(sys.argv[1],encoding="utf-8")); print("Self-audit:",d["summary"]); assert d["catalogue_count"]==194' "$RUNNER_TEMP/aftercompile-self-audit/report.json"
       - uses: actions/upload-artifact@v4
         with:
