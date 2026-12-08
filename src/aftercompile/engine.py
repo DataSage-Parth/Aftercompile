@@ -13,6 +13,8 @@ from .security import scan_security
 from .quality import scan_quality, scan_test_quality
 from .routes import scan_routes
 from .performance import scan_performance
+from .accessibility import scan_accessibility
+from .deployment import scan_deployment
 from .config_checks import scan_manifests
 
 CATEGORIES = dict(S='Security', C='Code quality', P='Performance and hosting costs', F='Functional correctness', U='UI, UX and accessibility', D='Production readiness', V='Vibe-code-specific')
@@ -137,6 +139,7 @@ def scan_python(path,text,evaluated,add):
 
 def scan_html(path,text,names,evaluated,add):
     evaluated.update({'U01','U04','U14','F01'})
+    scan_accessibility(path,text,evaluated,add)
     page=Page(); page.feed(text); page.close()
     tags=page.tags
     if not any(t=='meta' and a.get('name')=='viewport' for t,a,l in tags):
@@ -178,6 +181,7 @@ def scan(snapshot):
     scan_patterns(snapshot,evaluated,add)
     scan_structure(names,evaluated,complete,add)
     scan_manifests(snapshot,evaluated,add)
+    scan_deployment(snapshot,evaluated,add)
     scan_sources(source,names,evaluated,add)
     scan_test_quality(snapshot,evaluated,add)
     scan_routes(source,snapshot.skipped,evaluated,add)

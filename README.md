@@ -64,6 +64,10 @@ Correlates literal fetch/axios API paths and supported HTTP methods with direct 
 
 Adds narrow Python AST review signals for ORM queries and outbound HTTP requests in loops, visibly unbounded ORM query chains, and consecutive identical literal GET requests. These are potential performance issues, not measured query counts or hosting bills. No network requests are made by these checks.
 
+## Accessibility and deployment milestone (0.1.8)
+
+Adds static checks for missing form labels, unnamed interactive controls, positive tabindex, explicit root users in final Dockerfile stages and sensitive-looking assets in conventional public directories. These checks do not prove accessibility compliance or actual deployed file exposure. Dynamic component rendering and container runtime configuration require additional evidence.
+
 ## Roadmap
 
 Add AST/data-flow analysis and integrations for vetted open-source scanners, dependency advisories, language-specific rules, robust coverage/applicability metadata, per-rule positive/negative fixtures, accessible runtime testing on explicitly authorized local apps, stable finding fingerprints and optional local GUI. All 194 checks remain release requirements; not all can be proven from source alone. Do not publish the alpha as a complete auditor.
