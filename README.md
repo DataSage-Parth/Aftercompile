@@ -118,7 +118,7 @@ Adds seven targeted detectors for internal routes without visible access guards,
 
 ## Coverage ledger
 
-See [remaining rule gaps](docs/coverage.md) for the 29 rule IDs without initial detector logic and their proposed evidence requirements. This inventory is separate from per-scan evaluated counts and does not establish readiness.
+See [remaining rule gaps](docs/coverage.md) for the 22 rule IDs without initial detector logic and their proposed evidence requirements. This inventory is separate from per-scan evaluated counts and does not establish readiness.
 
 ## Offline dependency evidence and integrity signals (0.8.5)
 
@@ -135,6 +135,10 @@ Uses bounded file inventory metadata to flag large candidate JavaScript and imag
 ## Runtime-risk review signals (0.8.8)
 
 Adds eight narrow review signals for direct route-parameter object lookups, unsynchronized-looking global updates, consecutive identical literal ORM inserts, direct unhandled HTTP operations, standalone fetch rejection handling, missing local relationship fields, inconsistent named navigation and unregistered conventional 404 templates. Authorization, synchronization, database constraints, browser behavior and error handling must still be verified in the actual application.
+
+## Contract checks and fingerprint privacy (0.8.9)
+
+Adds seven narrow signals for Python JSON API mistakes, unverified-looking Stripe webhook construction, zero Kubernetes rollback history, oversized minimum widths in small-screen CSS, unresolved literal Flask endpoint names, static form/handler field mismatches and API path case/slash differences. These are not exhaustive framework or runtime validation. Finding fingerprints no longer hash source lines, reducing secret-derived hash exposure; identical rule/path/explanation signals are now less distinguishable. Rescan both inputs with this version before regression comparisons.
 
 ## Roadmap
 

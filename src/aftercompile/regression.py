@@ -7,7 +7,7 @@ SEVERITY = {"low": 0, "medium": 1, "high": 2, "critical": 3}
 
 def fingerprint(finding, source_line):
     explanation = re.sub(r"Request-derived value from line \d+", "Request-derived value", finding["explanation"])
-    text = "\0".join((finding["rule_id"], finding["path"], explanation, source_line.strip()))
+    text = "\0".join((finding["rule_id"], finding["path"], explanation))
     return sha256(text.encode("utf-8")).hexdigest()
 
 def grouped(report):
@@ -44,4 +44,4 @@ def compare_reports(before, after):
             "newly_reported": added, "no_longer_reported": removed,
             "persistent": stable, "severity_changes": changed,
             "new_high_or_critical": counts["high"] + counts["critical"],
-            "limitations": "Disappearance is not proof of a fix. Fingerprints tolerate line shifts, but changed source lines or evidence can change identity. Old reports use rule/path/line fallback; rescan both inputs with the same scanner for comparison."}
+            "limitations": "Disappearance is not proof of a fix. Fingerprints omit source text for privacy and tolerate line shifts, but identical rule/path/evidence signals may be indistinguishable and changed evidence may change identity. Old reports use rule/path/line fallback; rescan both inputs with the same scanner for comparison."}

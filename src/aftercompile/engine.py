@@ -22,6 +22,7 @@ from .extra_checks import scan_extra, scan_environment
 from .expanded import scan_expanded_python, scan_expanded_html, scan_expanded_configs
 from .config_checks import scan_manifests
 from .advisories import match_advisories
+from .contract_checks import scan_contract_python, scan_route_spelling, scan_contracts, scan_deploy_contracts, scan_small_layout
 from .runtime_risks import scan_runtime_risks, scan_local_relationships, scan_client_failures, scan_navigation, scan_error_templates
 from .asset_policy import scan_asset_sizes, match_policy
 from .lifecycle_checks import scan_lifecycle_python, scan_local_api
@@ -147,6 +148,7 @@ def scan_python(path,text,evaluated,add):
     scan_integrity_python(path, tree, evaluated, add)
     scan_lifecycle_python(path, tree, evaluated, add)
     scan_runtime_risks(path, tree, evaluated, add)
+    scan_contract_python(path, tree, evaluated, add)
     evaluated.update({'D15','C05','C07','C10','V06'})
     for node in ast.walk(tree):
         if isinstance(node,(ast.FunctionDef,ast.AsyncFunctionDef)):
@@ -218,6 +220,9 @@ def scan(snapshot, advisories=None, policy=None):
     scan_final_configs(snapshot,evaluated,add)
     scan_project_configs(snapshot,evaluated,add)
     scan_integrity_configs(snapshot,evaluated,add)
+    scan_deploy_contracts(snapshot,evaluated,add)
+    for path,text in source.items():
+        scan_small_layout(path,text,evaluated,add)
     scan_sources(source,names,evaluated,add)
     scan_test_quality(snapshot,evaluated,add)
     scan_routes(source,snapshot.skipped,evaluated,add)
@@ -232,6 +237,8 @@ def scan(snapshot, advisories=None, policy=None):
     scan_client_failures(source,evaluated,add)
     scan_navigation(source,evaluated,add)
     scan_error_templates(source,names,snapshot.skipped,evaluated,add)
+    scan_route_spelling(source,snapshot.skipped,evaluated,add)
+    scan_contracts(source,snapshot.skipped,evaluated,add)
     advisory_metadata = match_advisories(snapshot,advisories,evaluated,add) if advisories is not None else None
     policy_metadata = match_policy(snapshot,policy,evaluated,add) if policy is not None else None
     unique = {}
@@ -246,14 +253,9 @@ def scan(snapshot, advisories=None, policy=None):
             unique[key] = finding
     findings=sorted(unique.values(),key=lambda f:(f.rule_id,f.path,f.line))
     by_rule={r['id']:[] for r in rules}
-    line_cache = {}
     for f in findings:
         item = asdict(f)
-        if f.path not in line_cache:
-            line_cache[f.path] = snapshot.files.get(f.path, '').splitlines()
-        source_lines = line_cache[f.path]
-        line_text = source_lines[f.line-1] if 0 < f.line <= len(source_lines) else ''
-        item['fingerprint'] = fingerprint(item, line_text)
+        item['fingerprint'] = fingerprint(item, '')
         by_rule[f.rule_id].append(item)
     for rule in rules:
         rid=rule['id']; hits=by_rule[rid]
