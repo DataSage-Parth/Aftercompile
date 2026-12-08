@@ -80,6 +80,10 @@ Adds bounded straight-line request-to-operation evidence for Flask request value
 
 When multiple detectors report the same rule, file and line, the highest severity is retained. At equal severity, supported local data-flow evidence takes precedence over a generic heuristic, preserving the source line in the explanation. JSON findings include an additive `evidence_kind` field. This does not increase confidence beyond the supported analysis.
 
+## Architecture inventory (0.3.0)
+
+Run `aftercompile map project.zip -o architecture-results` to create offline HTML and JSON inventories of supported literal frontend API requests, Flask routes and same-file model references. Links are candidate connections, not proof of runtime behavior or database access. Dynamic registrations, imported models, cross-function service calls and other frameworks are not resolved. Output contains source paths and literal API paths; inspect before sharing. Choose an output directory outside the scanned source.
+
 ## Roadmap
 
 Add AST/data-flow analysis and integrations for vetted open-source scanners, dependency advisories, language-specific rules, robust coverage/applicability metadata, per-rule positive/negative fixtures, accessible runtime testing on explicitly authorized local apps, stable finding fingerprints and optional local GUI. All 194 checks remain release requirements; not all can be proven from source alone. Do not publish the alpha as a complete auditor.

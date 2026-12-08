@@ -7,6 +7,7 @@ import zipfile
 from .source import load
 from .engine import scan
 from .report import generate
+from .architecture import build_architecture, write_architecture
 
 
 def main(argv=None):
@@ -16,10 +17,17 @@ def main(argv=None):
     run=sub.add_parser('scan',help='Scan a directory or ZIP archive')
     run.add_argument('target'); run.add_argument('-o','--output',default='audit-results')
     run.add_argument('--fail-on-high',action='store_true',help='Return 1 for high/critical signals (review required)')
+    mapping=sub.add_parser('map',help='Build a static architecture inventory')
+    mapping.add_argument('target'); mapping.add_argument('-o','--output',default='architecture-results')
     compare=sub.add_parser('compare',help='Compare two JSON reports by rule, path and line')
     compare.add_argument('before'); compare.add_argument('after')
     args=parser.parse_args(argv)
     try:
+        if args.command=='map':
+            graph=build_architecture(load(args.target)); write_architecture(graph,args.output)
+            print(f"{len(graph['nodes'])} nodes | {len(graph['edges'])} candidate connections")
+            print('Architecture written to',Path(args.output).resolve())
+            return 0
         if args.command=='compare':
             def items(path):
                 report=json.loads(Path(path).read_text(encoding='utf-8'))
