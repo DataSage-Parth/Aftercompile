@@ -116,6 +116,10 @@ Adds eight targeted signals: explicitly nonunique account identifiers, explicitl
 
 Adds seven targeted detectors for internal routes without visible access guards, unguarded numeric conversion of request fields, mixed login/JWT decorators, contradictory literal string conditions, outdated Python imports, duplicate route registrations and identical literal foreground/background colors. Findings are low-confidence context-dependent review signals; neither authorization nor computed accessibility is established by source analysis alone.
 
+## Coverage ledger
+
+See [remaining rule gaps](docs/coverage.md) for the 53 rule IDs without initial detector logic and their proposed evidence requirements. This inventory is separate from per-scan evaluated counts and does not establish readiness.
+
 ## Roadmap
 
 Add AST/data-flow analysis and integrations for vetted open-source scanners, dependency advisories, language-specific rules, robust coverage/applicability metadata, per-rule positive/negative fixtures, accessible runtime testing on explicitly authorized local apps, stable finding fingerprints and optional local GUI. All 194 checks remain release requirements; not all can be proven from source alone. Do not publish the alpha as a complete auditor.
