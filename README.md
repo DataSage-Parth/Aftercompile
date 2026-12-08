@@ -176,7 +176,7 @@ The v0.9.4 report uses a consistent navy, teal and slate palette with separate c
 
 ## Open and download reports (0.9.4)
 
-After a completed scan, Aftercompile opens the generated `report.html` in your default browser on supported desktop environments. The Download PDF link at the bottom downloads the already-generated `report.pdf` from the same report directory. Some browsers preview local PDFs instead; use their save/download control in that case. If a browser is unavailable, the scan still succeeds and prints the report path. Use `aftercompile scan . --no-open` to disable automatic opening in scripts. The existing `--fail-on-high` exit code is preserved.
+After a completed scan, Aftercompile opens the generated `report.html` in your default browser on supported desktop environments. The Download PDF link at the bottom downloads the already-generated `report.pdf` from the same report directory. The adjacent Copy Master Prompt button copies the complete saved prompt locally, with a manual selection fallback if clipboard permissions are unavailable. Some browsers preview local PDFs instead; use their save/download control in that case. If a browser is unavailable, the scan still succeeds and prints the report path. Use `aftercompile scan . --no-open` to disable automatic opening in scripts. The existing `--fail-on-high` exit code is preserved.
 
 ## Roadmap
 

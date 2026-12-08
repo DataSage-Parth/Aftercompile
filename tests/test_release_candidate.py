@@ -10,7 +10,9 @@ def test_dashboard_sections(tmp_path):
     html=(tmp_path/"report.html").read_text(encoding="utf-8")
     assert 'id="summary"' in html and 'id="findings"' in html and 'id="coverage"' in html
     assert "not a security certificate" in html
-    assert "Content-Security-Policy" in html and "<script" not in html
+    from aftercompile.report_clipboard import COPY_SCRIPT, script_hash
+    assert "Content-Security-Policy" in html and script_hash() in html
+    assert html.count("<script>") == 1 and "<script>" + COPY_SCRIPT + "</script>" in html
     assert "No optional external evidence supplied" in html
 
 def test_report_external_evidence(tmp_path):

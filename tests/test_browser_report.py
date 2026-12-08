@@ -73,4 +73,5 @@ def test_download_links_to_generated_pdf(project):
     assert parser.links == [{"class": "download-pdf", "href": "report.pdf", "download": "report.pdf"}]
     assert html.index('id="downloads"') > html.index('id="master-prompt"')
     assert (folder / parser.links[0]["href"]).read_bytes().startswith(b"%PDF-")
-    assert "<script" not in html
+    from aftercompile.report_clipboard import COPY_SCRIPT
+    assert html.count("<script>") == 1 and "<script>" + COPY_SCRIPT + "</script>" in html
