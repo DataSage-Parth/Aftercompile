@@ -10,6 +10,7 @@ import posixpath
 import re
 from urllib.parse import urlsplit
 from .security import scan_security
+from .config_checks import scan_manifests
 
 CATEGORIES = dict(S='Security', C='Code quality', P='Performance and hosting costs', F='Functional correctness', U='UI, UX and accessibility', D='Production readiness', V='Vibe-code-specific')
 SOURCE = {'.py','.js','.jsx','.ts','.tsx','.vue','.html','.htm','.jinja','.jinja2','.j2','.sql','.css','.mjs','.cjs','.rules'}
@@ -104,10 +105,6 @@ def scan_structure(names, evaluated, complete, add):
         ('D14',any(p.startswith('.github/workflows/') for p in names) or '.gitlab-ci.yml' in names,'No recognized CI configuration.','Add CI checks if applicable.')]:
         if not found:
             add(rid,'(project)',1,'low',msg,fix,'high' if rid in complete else 'medium')
-    if 'package.json' in names:
-        evaluated.add('S56')
-        if not names & {'package-lock.json','pnpm-lock.yaml','yarn.lock','bun.lock','bun.lockb'}:
-            add('S56','package.json',1,'medium','No recognized root npm ecosystem lockfile.','Commit a lockfile if appropriate for this application.')
 
 
 def scan_python(path,text,evaluated,add):
@@ -175,6 +172,7 @@ def scan(snapshot):
         findings.append(Finding(rid,path,line,severity,confidence,explanation,remediation))
     scan_patterns(snapshot,evaluated,add)
     scan_structure(names,evaluated,complete,add)
+    scan_manifests(snapshot,evaluated,add)
     scan_sources(source,names,evaluated,add)
     unique = {}
     severity_order = {'low': 0, 'medium': 1, 'high': 2, 'critical': 3}

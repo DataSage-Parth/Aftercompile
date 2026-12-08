@@ -44,6 +44,10 @@ Adds narrow AST signals for direct request-controlled password fields, outbound 
 
 Adds low-confidence review signals for sensitive-looking Flask routes with missing recognized authentication/role guards, direct client-controlled privilege fields, and unfiltered request data expanded into model/update calls. Global middleware, custom decorators and inline guards are not fully resolved; no clean scan is proof of authorization correctness.
 
+## Dependency and configuration milestone (0.1.3)
+
+Adds offline review of unbounded requirements and floating npm dependency versions, nested lockfile discovery, explicit JWT verification and cookie flag disablement, and outbound request timeout signals. No registry queries are made; known advisory and unsupported framework checks still need external evidence.
+
 ## Roadmap
 
 Add AST/data-flow analysis and integrations for vetted open-source scanners, dependency advisories, language-specific rules, robust coverage/applicability metadata, per-rule positive/negative fixtures, accessible runtime testing on explicitly authorized local apps, stable finding fingerprints and optional local GUI. All 194 checks remain release requirements; not all can be proven from source alone. Do not publish the alpha as a complete auditor.
