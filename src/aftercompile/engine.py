@@ -11,6 +11,7 @@ import re
 from urllib.parse import urlsplit
 from .security import scan_security
 from .quality import scan_quality, scan_test_quality
+from .routes import scan_routes
 from .config_checks import scan_manifests
 
 CATEGORIES = dict(S='Security', C='Code quality', P='Performance and hosting costs', F='Functional correctness', U='UI, UX and accessibility', D='Production readiness', V='Vibe-code-specific')
@@ -177,6 +178,7 @@ def scan(snapshot):
     scan_manifests(snapshot,evaluated,add)
     scan_sources(source,names,evaluated,add)
     scan_test_quality(snapshot,evaluated,add)
+    scan_routes(source,snapshot.skipped,evaluated,add)
     unique = {}
     severity_order = {'low': 0, 'medium': 1, 'high': 2, 'critical': 3}
     for finding in findings:
