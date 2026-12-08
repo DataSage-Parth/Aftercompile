@@ -1,6 +1,6 @@
 # Release candidate checklist
 
-Version 0.9.2 is a published alpha release, not a complete security auditor.
+Version 0.9.4 is a published alpha release, not a complete security auditor.
 
 ## Build and verify
 
@@ -20,6 +20,10 @@ The Tests workflow also builds a wheel and source distribution, installs the whe
 The first release was published on December 8, 2026 through [Trusted Publishing](https://github.com/DataSage-Parth/Aftercompile/actions/runs/48010022385). Before publishing a new version, review the wheel and source distribution, and inspect the self-audit and limitations. Set up your own PyPI account and trusted publishing configuration or use a scoped token locally. Never commit a token. The workflow does not publish automatically.
 
 If the distribution name is available and you control it, upload the reviewed artifacts with Twine or a separately configured trusted publisher. Do not upload unreviewed artifacts or claim all 194 rules are automatically verified. Test installation in a clean environment after publication.
+
+## Current release verification
+
+The published v0.9.4 commit is [1fb0c098](https://github.com/DataSage-Parth/Aftercompile/commit/1fb0c098c1d8f85bae64b65dfb3bf613d73fc2aa). [CI](https://github.com/DataSage-Parth/Aftercompile/actions/runs/48019044112) passed 419 tests and the wheel smoke test; [publication](https://github.com/DataSage-Parth/Aftercompile/actions/runs/48020581929) uploaded both distributions. A clean Windows installation produced all five reports. The release self-audit recorded three review-rule statuses and 139 unverified rules. Browser behavior depends on the host environment.
 
 ## Self-audit review
 
