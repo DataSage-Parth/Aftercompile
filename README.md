@@ -68,6 +68,10 @@ Adds narrow Python AST review signals for ORM queries and outbound HTTP requests
 
 Adds static checks for missing form labels, unnamed interactive controls, positive tabindex, explicit root users in final Dockerfile stages and sensitive-looking assets in conventional public directories. These checks do not prove accessibility compliance or actual deployed file exposure. Dynamic component rendering and container runtime configuration require additional evidence.
 
+## Vibe-code review milestone (0.1.9)
+
+Adds bounded Python AST signals for broad exception handlers that return success without visible recovery, silent empty fallbacks, mutation routes with fixed success-only bodies, and route responses using explicitly mock-named data. These are review signals, not proof that an application is AI-generated or that a route is fake. Intended behavior and actual state changes require integration tests.
+
 ## Roadmap
 
 Add AST/data-flow analysis and integrations for vetted open-source scanners, dependency advisories, language-specific rules, robust coverage/applicability metadata, per-rule positive/negative fixtures, accessible runtime testing on explicitly authorized local apps, stable finding fingerprints and optional local GUI. All 194 checks remain release requirements; not all can be proven from source alone. Do not publish the alpha as a complete auditor.

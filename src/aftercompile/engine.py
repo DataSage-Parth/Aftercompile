@@ -15,6 +15,7 @@ from .routes import scan_routes
 from .performance import scan_performance
 from .accessibility import scan_accessibility
 from .deployment import scan_deployment
+from .vibe import scan_vibe
 from .config_checks import scan_manifests
 
 CATEGORIES = dict(S='Security', C='Code quality', P='Performance and hosting costs', F='Functional correctness', U='UI, UX and accessibility', D='Production readiness', V='Vibe-code-specific')
@@ -122,6 +123,7 @@ def scan_python(path,text,evaluated,add):
     scan_security(path, tree, evaluated, add)
     scan_quality(path, tree, evaluated, add)
     scan_performance(path, tree, evaluated, add)
+    scan_vibe(path, tree, evaluated, add)
     evaluated.update({'D15','C05','C07','C10','V06'})
     for node in ast.walk(tree):
         if isinstance(node,(ast.FunctionDef,ast.AsyncFunctionDef)):
