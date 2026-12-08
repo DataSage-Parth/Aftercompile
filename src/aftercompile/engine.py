@@ -22,6 +22,7 @@ from .extra_checks import scan_extra, scan_environment
 from .expanded import scan_expanded_python, scan_expanded_html, scan_expanded_configs
 from .config_checks import scan_manifests
 from .workload_checks import scan_workload_python, scan_cycles
+from .functional_checks import scan_functional_python, scan_functional_html, scan_form_routes, scan_project_configs
 from .final_checks import scan_final_python, scan_final_html, scan_final_configs, scan_health, scan_local_imports
 
 CATEGORIES = dict(S='Security', C='Code quality', P='Performance and hosting costs', F='Functional correctness', U='UI, UX and accessibility', D='Production readiness', V='Vibe-code-specific')
@@ -135,6 +136,7 @@ def scan_python(path,text,evaluated,add):
     scan_expanded_python(path, tree, evaluated, add)
     scan_final_python(path, tree, evaluated, add)
     scan_workload_python(path, tree, evaluated, add)
+    scan_functional_python(path, tree, evaluated, add)
     evaluated.update({'D15','C05','C07','C10','V06'})
     for node in ast.walk(tree):
         if isinstance(node,(ast.FunctionDef,ast.AsyncFunctionDef)):
@@ -155,6 +157,7 @@ def scan_html(path,text,names,evaluated,add):
     scan_accessibility(path,text,evaluated,add)
     scan_expanded_html(path,text,evaluated,add)
     scan_final_html(path,text,evaluated,add)
+    scan_functional_html(path,text,evaluated,add)
     page=Page(); page.feed(text); page.close()
     tags=page.tags
     if not any(t=='meta' and a.get('name')=='viewport' for t,a,l in tags):
@@ -200,12 +203,14 @@ def scan(snapshot):
     scan_environment(snapshot,evaluated,add)
     scan_expanded_configs(snapshot,evaluated,add)
     scan_final_configs(snapshot,evaluated,add)
+    scan_project_configs(snapshot,evaluated,add)
     scan_sources(source,names,evaluated,add)
     scan_test_quality(snapshot,evaluated,add)
     scan_routes(source,snapshot.skipped,evaluated,add)
     scan_health(source,snapshot.skipped,evaluated,add)
     scan_local_imports(source,names,snapshot.skipped,evaluated,add)
     scan_cycles(source,snapshot.skipped,evaluated,add)
+    scan_form_routes(source,snapshot.skipped,evaluated,add)
     unique = {}
     severity_order = {'low': 0, 'medium': 1, 'high': 2, 'critical': 3}
     evidence_order = {'heuristic': 0, 'local_data_flow': 1}

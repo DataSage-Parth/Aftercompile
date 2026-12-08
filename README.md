@@ -108,6 +108,10 @@ Adds 12 bounded detectors for disabled throttling and header protection, disable
 
 Adds nine targeted review signals including direct mutual module imports, request-handler subprocesses and schema operations, explicit NullPool and file cache settings, oversized JSON indentation, very frequent jobs, AI calls in literal unbounded loops and lowercase public class names. These are context-dependent signals and do not measure performance or actual costs. Mutual imports are resolved only for unambiguous local modules.
 
+## Functional integration signals (0.8.3)
+
+Adds eight targeted signals: explicitly nonunique account identifiers, explicitly unindexed foreign keys, unfiltered ORM deletes in DELETE handlers, fixed storage configuration, destructive forms lacking visible confirmation, unnamed progress indicators, missing literal API form targets and mixed frontend framework dependencies. Static evidence is not proof of runtime behavior or database schema. Existing table constraints, external event handlers and intentional multi-framework migrations require review.
+
 ## Roadmap
 
 Add AST/data-flow analysis and integrations for vetted open-source scanners, dependency advisories, language-specific rules, robust coverage/applicability metadata, per-rule positive/negative fixtures, accessible runtime testing on explicitly authorized local apps, stable finding fingerprints and optional local GUI. All 194 checks remain release requirements; not all can be proven from source alone. Do not publish the alpha as a complete auditor.
