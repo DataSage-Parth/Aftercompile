@@ -31,7 +31,7 @@ jobs:
         run: |
           python -m venv "$RUNNER_TEMP/aftercompile-wheel"
           VENV="$RUNNER_TEMP/aftercompile-wheel"
-          "$VENV/bin/python" -m pip install --no-deps dist/*.whl
+          "$VENV/bin/python" -m pip install dist/*.whl
           "$VENV/bin/aftercompile" --version
           "$VENV/bin/aftercompile" benchmark > "$RUNNER_TEMP/aftercompile-benchmark.json"
           "$VENV/bin/aftercompile" scan examples/demo -o "$RUNNER_TEMP/aftercompile-demo"

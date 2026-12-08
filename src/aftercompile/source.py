@@ -4,6 +4,7 @@ from pathlib import Path, PurePosixPath
 import os
 import stat
 import zipfile
+from .outputs import REPORT_NAMES, SIGNATURE
 
 MAX_FILE = 512 * 1024
 MAX_TOTAL = 32 * 1024 * 1024
@@ -36,7 +37,10 @@ def is_text(name):
 def read_directory(target, add):
     for root, dirs, fs in os.walk(target, followlinks=False):
         dirs[:] = sorted(d for d in dirs if d not in SKIP and not Path(root,d).is_symlink())
+        report_bundle = SIGNATURE <= set(fs)
         for f in sorted(fs):
+            if report_bundle and f in REPORT_NAMES:
+                continue
             p = Path(root,f)
             name = p.relative_to(target).as_posix()
             if excluded(name) or p.is_symlink() or not p.is_file():
@@ -54,6 +58,12 @@ def read_zip(target, add):
         entries = z.infolist()
         if len(entries) > MAX_ENTRIES:
             raise ValueError('ZIP entry limit exceeded')
+        bundles = {}
+        for info in entries:
+            if not info.is_dir():
+                p = PurePosixPath(info.filename)
+                if p.name in REPORT_NAMES:
+                    bundles.setdefault(p.parent, set()).add(p.name)
         for info in entries:
             if not safe_name(info.filename):
                 raise ValueError('Unsafe ZIP path')
@@ -62,6 +72,9 @@ def read_zip(target, add):
             if info.flag_bits & 1:
                 raise ValueError('Encrypted ZIP entries are unsupported')
             if info.is_dir() or excluded(info.filename):
+                continue
+            p = PurePosixPath(info.filename)
+            if p.name in REPORT_NAMES and SIGNATURE <= bundles.get(p.parent, set()):
                 continue
             def read(n, info=info):
                 with z.open(info) as stream:

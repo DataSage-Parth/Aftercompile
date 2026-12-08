@@ -2,6 +2,8 @@
 from html import escape
 from pathlib import Path
 import json
+from .pdf_report import render_pdf
+from .outputs import REPORT_NAMES
 
 REPORT_CSS = ":root{color-scheme:light;--ink:#172331;--muted:#516171;--line:#d9e2ea;--paper:#fff;--bg:#f3f6f8;--teal:#126c66}*{box-sizing:border-box}body{font:16px/1.6 system-ui;margin:0;background:var(--bg);color:var(--ink)}main{max-width:76rem;margin:auto;padding:clamp(1rem,4vw,2.5rem)}header{background:#142c36;color:#fff;border-radius:16px;padding:clamp(1.25rem,4vw,2.5rem);margin-bottom:1.5rem}h1,h2,h3{line-height:1.2}h1{font-size:clamp(1.8rem,4vw,3rem);margin:.4rem 0}h2{margin-top:2rem}h3{margin:.15rem 0 .7rem}.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:.78rem;font-weight:700;color:#9edfd2}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:.8rem}.tile,article,details,.notice{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:1rem;overflow-wrap:anywhere}.tile strong{display:block;font-size:1.8rem;font-variant-numeric:tabular-nums}.tile span{font-size:.9rem;color:var(--muted)}.notice{border-left:4px solid var(--teal);margin:1rem 0}.meta{color:var(--muted);font-size:.9rem}article,details{margin:1rem 0}article{border-left:4px solid #64748b}article.critical,article.high{border-left-color:#b42318}article.medium{border-left-color:#a15c0b}article.low{border-left-color:#5b728a}summary{cursor:pointer;font-weight:650}code{overflow-wrap:anywhere}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:.55rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere}th{font-size:.85rem;background:#edf2f5}nav{display:flex;gap:1rem;flex-wrap:wrap}a{color:#075e58;text-underline-offset:.18em}header a{color:#a7f3e3}a:focus-visible,summary:focus-visible{outline:3px solid #147d75;outline-offset:3px}.table-scroll{overflow-x:auto}.table-scroll table{min-width:34rem}footer{margin-top:2rem;color:var(--muted);font-size:.85rem}@media print{body{background:white}header{background:white;color:#172331}header a,.eyebrow{color:#172331}article{break-inside:avoid}}"
 
@@ -66,7 +68,7 @@ def prompt(rule, finding):
 def generate(report, out):
     out=Path(out); out.mkdir(parents=True,exist_ok=True)
     # Exclusive file creation prevents overwriting existing reports or following report symlinks.
-    paths=['report.json','report.md','report.html','master_fix_prompt.md']
+    paths=REPORT_NAMES
     if any((out/p).exists() or (out/p).is_symlink() for p in paths):
         raise FileExistsError('Choose a fresh output directory; reports already exist')
     intro='Static audit and optional imported evidence. No signal is not a security guarantee. No submitted code was executed. Not verified includes unresolved, inapplicable or missing evidence.'
@@ -101,5 +103,9 @@ def generate(report, out):
         html_parts.append('</tbody></table></div></details>')
     html_parts.append('</section><footer>Aftercompile · Local-first · Evidence, not certification.</footer></main></body></html>')
     outputs={'report.json':json.dumps(report,indent=2)+'\n','report.md':'\n'.join(lines)+'\n','report.html':'\n'.join(html_parts),'master_fix_prompt.md':'\n'.join(master)+'\n'}
+    pdf_bytes = render_pdf(report, entries, intro, EVIDENCE_INPUTS)
     for name,content in outputs.items():
         with (out/name).open('x',encoding='utf-8') as stream: stream.write(content)
+
+    with (out/'report.pdf').open('xb') as stream:
+        stream.write(pdf_bytes)

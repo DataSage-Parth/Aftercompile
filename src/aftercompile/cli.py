@@ -7,6 +7,7 @@ import zipfile
 from .source import load
 from .engine import scan
 from .report import generate
+from .outputs import default_output
 from .architecture import build_architecture, write_architecture
 from .requirements import load_spec, verify_requirements, write_requirements
 from .cost import estimate
@@ -28,7 +29,7 @@ def main(argv=None):
     parser.add_argument('--version', action='version', version=__version__)
     sub=parser.add_subparsers(dest='command',required=True)
     run=sub.add_parser('scan',help='Scan a directory or ZIP archive')
-    run.add_argument('target'); run.add_argument('-o','--output',default='audit-results')
+    run.add_argument('target'); run.add_argument('-o','--output',help='Override automatic target/aftercompile report location')
     run.add_argument('--review-evidence',help='Optional redacted external review observations JSON')
     run.add_argument('--project-contracts',help='Optional explicit project contract JSON')
     run.add_argument('--runtime-measurements',help='Optional local measured workload and budget JSON')
@@ -82,10 +83,11 @@ def main(argv=None):
             before,after=items(args.before),items(args.after)
             print(json.dumps({'no_longer_reported':sorted(before-after),'newly_reported':sorted(after-before),'unchanged':sorted(before&after),'note':'Line shifts can change identity; disappearance is not proof of a fix.'},indent=2))
             return 0
-        result=scan(load(args.target),advisories=read_audit(args.advisories) if args.advisories else None,policy=read_audit(args.dependency_policy) if args.dependency_policy else None,measurements=read_audit(args.runtime_measurements) if args.runtime_measurements else None,contracts=read_audit(args.project_contracts) if args.project_contracts else None,review_evidence=read_audit(args.review_evidence) if args.review_evidence else None); generate(result,args.output)
+        output = Path(args.output) if args.output else default_output(args.target)
+        result=scan(load(args.target),advisories=read_audit(args.advisories) if args.advisories else None,policy=read_audit(args.dependency_policy) if args.dependency_policy else None,measurements=read_audit(args.runtime_measurements) if args.runtime_measurements else None,contracts=read_audit(args.project_contracts) if args.project_contracts else None,review_evidence=read_audit(args.review_evidence) if args.review_evidence else None); generate(result,output)
         print(f"{result['catalogue_count']} catalogue entries | {result['rules_evaluated']} evaluated | {result['finding_count']} findings")
         print('Status:',json.dumps(result['summary']))
-        print('Reports written to',Path(args.output).resolve())
+        print('Reports written to',output.resolve())
         if args.fail_on_high and any(f['severity'] in {'high','critical'} for r in result['rules'] for f in r['findings']): return 1
         return 0
     except (OSError,ValueError,RuntimeError,KeyError,zipfile.BadZipFile) as e:
