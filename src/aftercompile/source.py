@@ -9,7 +9,7 @@ MAX_FILE = 512 * 1024
 MAX_TOTAL = 32 * 1024 * 1024
 MAX_ENTRIES = 5000
 SKIP = {'.git', 'node_modules', '.venv', 'venv', '__pycache__', 'dist', 'build', '.pytest_cache', 'audit-results', 'aftercompile-report', 'shipsafe-report'}
-TEXT = {'.py', '.js', '.jsx', '.ts', '.tsx', '.vue', '.html', '.htm', '.css', '.scss', '.json', '.yaml', '.yml', '.toml', '.ini', '.cfg', '.sql', '.rules', '.txt', '.md', '.lock', '.sh', '.env', '.xml', '.jinja', '.jinja2', '.j2', '.mjs', '.cjs'}
+TEXT = {'.py', '.js', '.jsx', '.ts', '.tsx', '.vue', '.html', '.htm', '.css', '.scss', '.json', '.yaml', '.yml', '.toml', '.ini', '.cfg', '.sql', '.rules', '.txt', '.md', '.lock', '.sh', '.env', '.xml', '.jinja', '.jinja2', '.j2', '.mjs', '.cjs', '.pem', '.key'}
 
 @dataclass
 class Snapshot:
@@ -29,7 +29,7 @@ def excluded(name):
 
 def is_text(name):
     p = PurePosixPath(name)
-    return p.suffix.lower() in TEXT or p.name.lower() in {'dockerfile', 'makefile', 'license', 'pipfile', '.gitignore', '.env.example'} or p.name.startswith('.env.')
+    return p.suffix.lower() in TEXT or p.name.lower() in {'dockerfile', 'makefile', 'license', 'pipfile', '.gitignore', '.env', '.env.example'} or p.name.startswith('.env.')
 
 
 def read_directory(target, add):

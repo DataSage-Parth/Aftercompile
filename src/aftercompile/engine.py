@@ -9,6 +9,7 @@ from pathlib import PurePosixPath
 import posixpath
 import re
 from urllib.parse import urlsplit
+from .security import scan_security
 
 CATEGORIES = dict(S='Security', C='Code quality', P='Performance and hosting costs', F='Functional correctness', U='UI, UX and accessibility', D='Production readiness', V='Vibe-code-specific')
 SOURCE = {'.py','.js','.jsx','.ts','.tsx','.vue','.html','.htm','.jinja','.jinja2','.j2','.sql','.css','.mjs','.cjs','.rules'}
@@ -76,7 +77,9 @@ def scan_patterns(snapshot, evaluated, add):
         for path,text in snapshot.files.items():
             if any(p in {'tests','examples'} for p in PurePosixPath(path).parts):
                 continue
-            if PurePosixPath(path).suffix.lower() not in extensions:
+            base = PurePosixPath(path).name.lower()
+            suffix = '.env' if base == '.env' or base.startswith('.env.') else PurePosixPath(path).suffix.lower()
+            if suffix not in extensions:
                 continue
             evaluated.add(rid)
             for match in islice(re.finditer(pattern,text), 50):
@@ -114,6 +117,7 @@ def scan_python(path,text,evaluated,add):
         evaluated.add('D15')
         add('D15',path,1,'high','Python syntax could not be parsed.','Verify Python version and correct syntax before release.','high')
         return
+    scan_security(path, tree, evaluated, add)
     evaluated.update({'D15','C05','C07','C10','V06'})
     for node in ast.walk(tree):
         if isinstance(node,(ast.FunctionDef,ast.AsyncFunctionDef)):
@@ -172,7 +176,13 @@ def scan(snapshot):
     scan_patterns(snapshot,evaluated,add)
     scan_structure(names,evaluated,complete,add)
     scan_sources(source,names,evaluated,add)
-    unique={(f.rule_id,f.path,f.line): f for f in findings}
+    unique = {}
+    severity_order = {'low': 0, 'medium': 1, 'high': 2, 'critical': 3}
+    for finding in findings:
+        key = (finding.rule_id, finding.path, finding.line)
+        previous = unique.get(key)
+        if previous is None or severity_order[finding.severity] > severity_order[previous.severity]:
+            unique[key] = finding
     findings=sorted(unique.values(),key=lambda f:(f.rule_id,f.path,f.line))
     by_rule={r['id']:[] for r in rules}
     for f in findings: by_rule[f.rule_id].append(asdict(f))
