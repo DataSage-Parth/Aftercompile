@@ -23,7 +23,7 @@ A disappearing finding is not proof of a fix. The comparison keys include line n
 
 ## Coverage and limitations
 
-The 194 original requirements are preserved in `src/aftercompile/rules.json`. This is an alpha: a subset of rules has bounded static heuristic implementations, and others are explicitly not verified. The engine does not install dependencies, execute code, inspect Git history, call external advisory databases, verify actual runtime behavior or guarantee security. `no_signal` means a supported heuristic found no match, not a pass. `no_issue_detected` applies only to narrow structural checks. Findings may be false positives. Test and example directories are excluded from most pattern rules. Files outside the supported text set are not parsed; oversized or non-UTF8 text is counted as skipped. Review coverage before relying on any report.
+The 194 original requirements are preserved in `src/aftercompile/rules.json`. This is an alpha: all 194 rule IDs have initial static or optional evidence-based comparison paths, but individual scans can leave many rules unverified. The engine does not install dependencies, execute code, inspect Git history, call external advisory databases, verify actual runtime behavior or guarantee security. `no_signal` means a supported heuristic found no match, not a pass. `no_issue_detected` applies only to narrow structural checks. Findings may be false positives. Test and example directories are excluded from most pattern rules. Files outside the supported text set are not parsed; oversized or non-UTF8 text is counted as skipped. Review coverage before relying on any report.
 
 ## Documentation site
 
@@ -118,7 +118,7 @@ Adds seven targeted detectors for internal routes without visible access guards,
 
 ## Coverage ledger
 
-See [remaining rule gaps](docs/coverage.md) for the 10 rule IDs without initial detector logic and their proposed evidence requirements. This inventory is separate from per-scan evaluated counts and does not establish readiness.
+See [remaining rule gaps](docs/coverage.md) for the zero rule IDs without initial detector logic and their proposed evidence requirements. This inventory is separate from per-scan evaluated counts and does not establish readiness.
 
 ## Offline dependency evidence and integrity signals (0.8.5)
 
@@ -147,6 +147,10 @@ Optional `--runtime-measurements examples/runtime-measurements.json` evaluates s
 ## Project contracts (0.8.11)
 
 Optional `--project-contracts examples/project-contracts.json` evaluates explicitly declared requirements for CRUD route patterns, layout files, README feature evidence files, forbidden absolute imports and literal frontend API connections. The example is illustrative; supply project-specific anchors and expectations. These five checks are contract comparisons rather than automatic inference of requirements. Missing evidence does not establish a broken feature outside the supported inventory.
+
+## Full catalogue implementation milestone (0.9.0)
+
+Adds the remaining ten rule paths: S13, S20, S54, C14, C15, C23, F10, F11, D09 and V11. Use `--review-evidence examples/review-evidence.json` to compare explicitly supplied authentication, redacted Git history, registry, dependency usage, complexity budget, UI and backup observations. History records must contain only kind, path, commit, line and redacted=true; use an independently obtained redacted local report and never supply raw secrets. No Git commands, registry requests, browser tests or restore tests are performed. Mixed function naming and single-method forwarding classes are narrow static review signals. All 194 rule IDs have an initial implementation path; this does not mean all are automatically checked, comprehensive, or passed.
 
 ## Roadmap
 

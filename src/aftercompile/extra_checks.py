@@ -33,8 +33,8 @@ def review_resource_config(path, tree, evaluated, add):
             if target.slice.value != "MAX_CONTENT_LENGTH" or not dotted(target.value).endswith(".config"):
                 continue
             evaluated.add("S37")
-            if node.value.value is None or node.value.value == 0:
-                add("S37", path, node.lineno, "medium", "Request body size limit is unset or zero; effective upstream limits require review.", "Set a suitable positive request size limit and verify proxy and upload constraints.")
+            if node.value.value is None:
+                add("S37", path, node.lineno, "medium", "Request body size limit is explicitly unset; effective upstream limits require review.", "Set a suitable positive request size limit and verify proxy and upload constraints.")
 
 def scan_extra(path, tree, evaluated, add):
     review_datetime(path, tree, evaluated, add)
