@@ -1,5 +1,6 @@
 """Narrow AST-based security signals; no source execution or credential output."""
 import ast
+from .access import scan_access
 
 REQUEST_FIELDS = {"args", "form", "values", "headers", "cookies", "json", "get_json", "get_data"}
 HTTP_METHODS = {"get", "post", "put", "patch", "delete", "head", "request", "stream"}
@@ -121,6 +122,7 @@ def scan_request_call(path, node, requests, redirects, evaluated, add):
 
 def scan_security(path, tree, evaluated, add):
     requests, redirects = flask_names(tree)
+    scan_access(path, tree, requests, direct_request, evaluated, add)
     for node in ast.walk(tree):
         if isinstance(node, (ast.Assign, ast.AnnAssign)):
             scan_assignment(path, node, requests, evaluated, add)

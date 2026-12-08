@@ -40,6 +40,10 @@ python -m pytest
 
 Adds narrow AST signals for direct request-controlled password fields, outbound URLs, filesystem paths, redirect destinations, raw upload filenames, literal JWT payloads without expiration and explicit CSRF disablement. These are review signals, not proven exploits or comprehensive data-flow analysis. Environment and private-key text files are now read within existing size limits. No raw credential values are emitted.
 
+## Access-control milestone (0.1.2)
+
+Adds low-confidence review signals for sensitive-looking Flask routes with missing recognized authentication/role guards, direct client-controlled privilege fields, and unfiltered request data expanded into model/update calls. Global middleware, custom decorators and inline guards are not fully resolved; no clean scan is proof of authorization correctness.
+
 ## Roadmap
 
 Add AST/data-flow analysis and integrations for vetted open-source scanners, dependency advisories, language-specific rules, robust coverage/applicability metadata, per-rule positive/negative fixtures, accessible runtime testing on explicitly authorized local apps, stable finding fingerprints and optional local GUI. All 194 checks remain release requirements; not all can be proven from source alone. Do not publish the alpha as a complete auditor.
