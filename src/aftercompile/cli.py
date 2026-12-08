@@ -8,6 +8,7 @@ from .source import load
 from .engine import scan
 from .report import generate
 from .architecture import build_architecture, write_architecture
+from .requirements import load_spec, verify_requirements, write_requirements
 
 
 def main(argv=None):
@@ -19,10 +20,18 @@ def main(argv=None):
     run.add_argument('--fail-on-high',action='store_true',help='Return 1 for high/critical signals (review required)')
     mapping=sub.add_parser('map',help='Build a static architecture inventory')
     mapping.add_argument('target'); mapping.add_argument('-o','--output',default='architecture-results')
+    verification=sub.add_parser('verify',help='Check explicit requirements against static evidence')
+    verification.add_argument('target'); verification.add_argument('--requirements',required=True)
+    verification.add_argument('-o','--output',default='requirements-results')
     compare=sub.add_parser('compare',help='Compare two JSON reports by rule, path and line')
     compare.add_argument('before'); compare.add_argument('after')
     args=parser.parse_args(argv)
     try:
+        if args.command=='verify':
+            result=verify_requirements(load(args.target),load_spec(args.requirements))
+            write_requirements(result,args.output)
+            print('Requirements:',json.dumps(result['summary']))
+            return 0
         if args.command=='map':
             graph=build_architecture(load(args.target)); write_architecture(graph,args.output)
             print(f"{len(graph['nodes'])} nodes | {len(graph['edges'])} candidate connections")

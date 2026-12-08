@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "criteria": [
+    {
+      "id": "R01",
+      "description": "Application has a homepage route",
+      "kind": "route",
+      "path": "/",
+      "method": "GET"
+    },
+    {
+      "id": "R02",
+      "description": "Application contains an HTML page",
+      "kind": "file",
+      "path": "index.html"
+    },
+    {
+      "id": "R03",
+      "description": "Homepage displays the intended content at runtime",
+      "kind": "manual"
+    }
+  ]
+}
