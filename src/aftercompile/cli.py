@@ -9,6 +9,16 @@ from .engine import scan
 from .report import generate
 from .architecture import build_architecture, write_architecture
 from .requirements import load_spec, verify_requirements, write_requirements
+from .cost import estimate
+from .regression import compare_reports
+
+
+def read_audit(path):
+    with Path(path).open('rb') as stream:
+        raw = stream.read(32 * 1024 * 1024 + 1)
+    if len(raw) > 32 * 1024 * 1024:
+        raise ValueError('Audit report exceeds 32 MiB')
+    return json.loads(raw.decode('utf-8-sig'))
 
 
 def main(argv=None):
@@ -23,10 +33,20 @@ def main(argv=None):
     verification=sub.add_parser('verify',help='Check explicit requirements against static evidence')
     verification.add_argument('target'); verification.add_argument('--requirements',required=True)
     verification.add_argument('-o','--output',default='requirements-results')
+    cost=sub.add_parser('cost',help='Estimate resource usage from workload assumptions')
+    cost.add_argument('workload')
+    regression=sub.add_parser('regress',help='Compare findings with line-shift-tolerant fingerprints')
+    regression.add_argument('before'); regression.add_argument('after')
     compare=sub.add_parser('compare',help='Compare two JSON reports by rule, path and line')
     compare.add_argument('before'); compare.add_argument('after')
     args=parser.parse_args(argv)
     try:
+        if args.command=='cost':
+            print(json.dumps(estimate(load_spec(args.workload)),indent=2))
+            return 0
+        if args.command=='regress':
+            print(json.dumps(compare_reports(read_audit(args.before),read_audit(args.after)),indent=2))
+            return 0
         if args.command=='verify':
             result=verify_requirements(load(args.target),load_spec(args.requirements))
             write_requirements(result,args.output)

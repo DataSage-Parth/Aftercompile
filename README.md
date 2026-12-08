@@ -88,6 +88,10 @@ Run `aftercompile map project.zip -o architecture-results` to create offline HTM
 
 Run `aftercompile verify examples/demo --requirements examples/requirements.json -o ../requirements-demo`. Define a JSON document with `schema_version: 1` and `criteria`, each containing a unique `id`, `description` and `kind`. Supported kinds: `file` (relative `path`), `route` (literal declared `path` and uppercase `method`), `model` (`name`), `api_connection` (literal request `path` and `method`), and `manual`. Output is `requirements-report.json` with evidence_found, evidence_missing or not_verified statuses and source locations. Evidence found is not a functional pass. No natural-language inference or project execution is performed.
 
+## Workload cost and regression evidence (0.6.0)
+
+Run `aftercompile cost examples/workload.json` for monthly resource estimates at 0.5x, 1x, 2x and 5x assumed traffic. The example rates are fictional, not provider pricing. Edit assumptions and rates yourself. Missing rates yield an unknown total rather than zero. Run `aftercompile regress before/report.json after/report.json` for a line-shift-tolerant finding comparison, including repeated findings and severity changes. Use the same scanner version for both scans. The new JSON fields `scanner_version` and `fingerprint` are additive. Disappearing findings do not establish successful fixes.
+
 ## Roadmap
 
 Add AST/data-flow analysis and integrations for vetted open-source scanners, dependency advisories, language-specific rules, robust coverage/applicability metadata, per-rule positive/negative fixtures, accessible runtime testing on explicitly authorized local apps, stable finding fingerprints and optional local GUI. All 194 checks remain release requirements; not all can be proven from source alone. Do not publish the alpha as a complete auditor.

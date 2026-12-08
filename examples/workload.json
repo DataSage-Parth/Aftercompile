@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "currency": "USD",
+  "monthly_budget": 10,
+  "fixed_monthly_cost": 2,
+  "workload": {
+    "requests_per_day": 1000,
+    "days": 30,
+    "execution_seconds": 0.2,
+    "cpu_cores": 1,
+    "memory_gb": 0.5,
+    "response_kb": 10,
+    "db_operations_per_request": 2,
+    "ai_tokens_per_request": 0
+  },
+  "rates": {
+    "requests": {
+      "billing_unit": 1000,
+      "price_per_unit": 0.1,
+      "included_units": 10000
+    },
+    "cpu_hours": {
+      "billing_unit": 1,
+      "price_per_unit": 1
+    },
+    "memory_gb_hours": {
+      "billing_unit": 1,
+      "price_per_unit": 1
+    },
+    "egress_gb": {
+      "billing_unit": 1,
+      "price_per_unit": 1
+    },
+    "db_operations": {
+      "billing_unit": 1000,
+      "price_per_unit": 0.01
+    }
+  }
+}

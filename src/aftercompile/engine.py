@@ -1,5 +1,7 @@
 """Conservative, deterministic rules. Heuristics never prove absence."""
 import ast
+from . import __version__
+from .regression import fingerprint
 from dataclasses import asdict, dataclass
 from html.parser import HTMLParser
 from importlib.resources import files
@@ -200,8 +202,13 @@ def scan(snapshot):
             unique[key] = finding
     findings=sorted(unique.values(),key=lambda f:(f.rule_id,f.path,f.line))
     by_rule={r['id']:[] for r in rules}
-    for f in findings: by_rule[f.rule_id].append(asdict(f))
+    for f in findings:
+        item = asdict(f)
+        source_lines = snapshot.files.get(f.path, '').splitlines()
+        line_text = source_lines[f.line-1] if 0 < f.line <= len(source_lines) else ''
+        item['fingerprint'] = fingerprint(item, line_text)
+        by_rule[f.rule_id].append(item)
     for rule in rules:
         rid=rule['id']; hits=by_rule[rid]
         rule.update(category=CATEGORIES[rid[0]],status=('needs_review' if hits else 'no_issue_detected' if rid in complete and not snapshot.skipped else 'no_signal' if rid in evaluated else 'not_verified'),findings=hits,method='bounded static heuristic' if rid in evaluated else 'not implemented or requires additional evidence')
-    return {'schema_version':1,'files_read':len(snapshot.files),'files_skipped':snapshot.skipped,'rules':rules,'finding_count':len(findings),'summary':{s:sum(r['status']==s for r in rules) for s in ['needs_review','no_issue_detected','no_signal','not_verified']},'catalogue_count':len(rules),'rules_evaluated':len(evaluated)}
+    return {'schema_version':1,'scanner_version':__version__,'files_read':len(snapshot.files),'files_skipped':snapshot.skipped,'rules':rules,'finding_count':len(findings),'summary':{s:sum(r['status']==s for r in rules) for s in ['needs_review','no_issue_detected','no_signal','not_verified']},'catalogue_count':len(rules),'rules_evaluated':len(evaluated)}
