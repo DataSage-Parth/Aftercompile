@@ -46,7 +46,8 @@ def test_same_master_prompt_used_in_all_formats(tmp_path, monkeypatch):
     for fid, r, f, explanation in captured["entries"]:
         assert fid in master and fid in html and fid in md
         assert explanation in md
-    assert "In simple English" in html
+    assert "Explanation:" in html and "Suggested fix:" in html
+    assert "In simple English" not in html and "In simple English" not in md
     assert (tmp_path / "report.pdf").read_bytes().startswith(b"%PDF-")
 
 def test_empty_audit_still_has_master_prompt(tmp_path):
@@ -61,3 +62,19 @@ def test_empty_audit_still_has_master_prompt(tmp_path):
     master = (tmp_path / "master_fix_prompt.md").read_text(encoding="utf-8")
     assert "No findings were reported" in master
     assert "UNVERIFIED CHECKLIST" in master
+
+
+def test_grouping_preserves_all_finding_ids():
+    from aftercompile.report_design import group_findings, severity_counts
+    entries = finding_entries(audit())
+    groups = group_findings(entries)
+    assert sorted(fid for _, _, _, locations in groups for fid, _, _ in locations) == sorted(fid for fid, _, _, _ in entries)
+    assert sum(n for _, n in severity_counts(entries)) == len(entries)
+    assert any(len(locations) > 1 for _, _, _, locations in groups)
+
+def test_severity_labels_and_collapsible_evidence(tmp_path):
+    generate(audit(), tmp_path)
+    html = (tmp_path / "report.html").read_text(encoding="utf-8")
+    assert 'class="severity"' in html and 'class="severity-grid"' in html
+    assert 'Evidence &amp; affected locations' in html
+    assert "CRITICAL" in html or "Critical" in html

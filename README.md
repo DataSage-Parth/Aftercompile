@@ -170,6 +170,10 @@ Running `aftercompile scan .` creates an `aftercompile/` folder inside the scann
 
 Each reported finding has a stable ID within the report, a two-sentence rule-specific plain-English explanation, observed evidence, suggested remediation and an explicit verification reminder. HTML, PDF and Markdown share the same finding list. The PDF and HTML end with the full master remediation prompt, also available as `master_fix_prompt.md`. It includes every finding location, grouped related evidence, unresolved rule IDs, verification and testing instructions, and safeguards against blindly rewriting or disabling protections. Explanations are curated offline for all 194 rule definitions; they are not AI-generated diagnoses of the submitted code. Unverified checks require evidence, not automatic fixes. Version 0.9.4 is not yet published.
 
+## Professional audit layout
+
+The v0.9.4 report uses a consistent navy, teal and slate palette with separate critical, high, medium and low severity treatments. A summary precedes grouped findings, full rule coverage and the master remediation prompt. Every finding ID and original location is retained; groups combine only matching severity, confidence, evidence and remediation. User-facing labels are Explanation and Suggested fix. HTML keeps technical evidence expandable; PDF keeps it visible but secondary.
+
 ## Roadmap
 
 Add AST/data-flow analysis and integrations for vetted open-source scanners, dependency advisories, language-specific rules, robust coverage/applicability metadata, per-rule positive/negative fixtures, accessible runtime testing on explicitly authorized local apps, stable finding fingerprints and optional local GUI. All 194 checks remain release requirements; not all can be proven from source alone. Do not publish the alpha as a complete auditor.
