@@ -10,6 +10,7 @@ import posixpath
 import re
 from urllib.parse import urlsplit
 from .security import scan_security
+from .quality import scan_quality, scan_test_quality
 from .config_checks import scan_manifests
 
 CATEGORIES = dict(S='Security', C='Code quality', P='Performance and hosting costs', F='Functional correctness', U='UI, UX and accessibility', D='Production readiness', V='Vibe-code-specific')
@@ -115,6 +116,7 @@ def scan_python(path,text,evaluated,add):
         add('D15',path,1,'high','Python syntax could not be parsed.','Verify Python version and correct syntax before release.','high')
         return
     scan_security(path, tree, evaluated, add)
+    scan_quality(path, tree, evaluated, add)
     evaluated.update({'D15','C05','C07','C10','V06'})
     for node in ast.walk(tree):
         if isinstance(node,(ast.FunctionDef,ast.AsyncFunctionDef)):
@@ -174,6 +176,7 @@ def scan(snapshot):
     scan_structure(names,evaluated,complete,add)
     scan_manifests(snapshot,evaluated,add)
     scan_sources(source,names,evaluated,add)
+    scan_test_quality(snapshot,evaluated,add)
     unique = {}
     severity_order = {'low': 0, 'medium': 1, 'high': 2, 'critical': 3}
     for finding in findings:

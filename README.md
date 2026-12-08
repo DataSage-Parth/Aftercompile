@@ -52,6 +52,10 @@ Adds offline review of unbounded requirements and floating npm dependency versio
 
 Store generated audit reports outside the source tree so subsequent audits do not analyze previous reports. For example, from the repository root run `aftercompile scan . --output ../aftercompile-self-audit-v4`. Use a fresh output directory for each run. Configuration checking helpers were refactored after a C07 complexity finding, with a regression test covering that source file. A clean static report is not a complete security audit.
 
+## Maintainability milestone (0.1.5)
+
+Adds bounded Python AST checks for unreachable statements, identical substantial function bodies, large global declarations, legacy collections imports and constant-true assertions in test files. These checks are intentionally narrow and do not prove that code is maintainable or that tests cover requirements.
+
 ## Roadmap
 
 Add AST/data-flow analysis and integrations for vetted open-source scanners, dependency advisories, language-specific rules, robust coverage/applicability metadata, per-rule positive/negative fixtures, accessible runtime testing on explicitly authorized local apps, stable finding fingerprints and optional local GUI. All 194 checks remain release requirements; not all can be proven from source alone. Do not publish the alpha as a complete auditor.
