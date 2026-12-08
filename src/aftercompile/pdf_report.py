@@ -5,7 +5,7 @@ from io import BytesIO
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, LongTable, TableStyle
+from reportlab.platypus import SimpleDocTemplate, Paragraph, LongTable, TableStyle
 
 NAVY = colors.HexColor("#213b50")
 TEAL = colors.HexColor("#126c66")
@@ -29,20 +29,25 @@ def plain(value):
 def paragraph(value, style="body"):
     return Paragraph(plain(value), STYLES[style])
 
-def grid(headers, rows, widths):
+def grid(headers, rows, widths, section_rows=()):
     data = [[paragraph(h, "header") for h in headers]]
     data.extend([paragraph(v, "cell") for v in row] for row in rows)
     table = LongTable(data, colWidths=widths, repeatRows=1, hAlign="LEFT")
-    table.setStyle(TableStyle([
+    styles = [
         ("BACKGROUND", (0, 0), (-1, 0), NAVY),
         ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f4f7f9")]),
         ("LINEBELOW", (0, 0), (-1, -1), 0.35, LINE),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("LEFTPADDING", (0, 0), (-1, -1), 7),
         ("RIGHTPADDING", (0, 0), (-1, -1), 7),
-        ("TOPPADDING", (0, 0), (-1, -1), 6),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-    ]))
+        ("TOPPADDING", (0, 0), (-1, -1), 5),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+    ]
+    for row in section_rows:
+        styles.extend([("SPAN", (0, row), (-1, row)),
+                       ("BACKGROUND", (0, row), (-1, row), colors.HexColor("#dce9ec")),
+                       ("LINEBELOW", (0, row), (-1, row), 0.7, TEAL)])
+    table.setStyle(TableStyle(styles))
     return table
 
 def page_chrome(canvas, doc):
@@ -104,12 +109,14 @@ def render_pdf(report, entries, intro, evidence_inputs):
     if not entries:
         story.append(paragraph("No findings from implemented checks. This does not establish deployment readiness."))
     story.append(paragraph("Complete rule coverage", "heading"))
+    rows = []
+    section_rows = []
     for category in dict.fromkeys(r["category"] for r in report["rules"]):
-        story.append(paragraph(category, "finding"))
-        rows = [[r["id"], r["name"], r["status"], r.get("method", "unknown")]
-                for r in report["rules"] if r["category"] == category]
-        story.append(grid(["Rule", "Check", "Status", "Method"], rows,
-                          [width * .10, width * .43, width * .20, width * .27]))
-        story.append(Spacer(1, 7))
+        section_rows.append(len(rows) + 1)
+        rows.append([category, "", "", ""])
+        rows.extend([r["id"], r["name"], r["status"], r.get("method", "unknown")]
+                    for r in report["rules"] if r["category"] == category)
+    story.append(grid(["Rule", "Check", "Status", "Method"], rows,
+                      [width * .10, width * .43, width * .20, width * .27], section_rows))
     doc.build(story, onFirstPage=page_chrome, onLaterPages=page_chrome)
     return buffer.getvalue()
