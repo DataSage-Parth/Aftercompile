@@ -122,7 +122,9 @@ def build_architecture(snapshot):
     models = model_nodes(trees)
     requests = unique(client_entries(source), lambda n:n["id"])
     truncated = len(routes) + len(models) + len(requests) > LIMIT
-    routes, models, requests = routes[:LIMIT], models[:LIMIT], requests[:LIMIT]
+    routes = routes[:LIMIT]
+    models = models[:max(0,LIMIT-len(routes))]
+    requests = requests[:max(0,LIMIT-len(routes)-len(models))]
     complete = bool(complete and not snapshot.skipped and not failures and not truncated)
     links = []
     for request in requests:

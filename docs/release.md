@@ -1,0 +1,30 @@
+# Release candidate checklist
+
+Version 0.9.1 is an alpha release candidate, not a complete security auditor.
+
+## Build and verify
+
+From a trusted checkout, use Python 3.10 or newer:
+
+    python -m pip install -e ".[dev]"
+    python -m pytest -q
+    aftercompile benchmark
+    python -m pip install build twine
+    python -m build
+    python -m twine check dist/*
+
+The Tests workflow also builds a wheel and source distribution, installs the wheel into a clean environment, smoke-tests the command, scans the public repository and writes local reports. Download the build artifact from the successful run. The self-audit is diagnostic; its readiness gate is expected to report unresolved evidence, not certify this alpha.
+
+## Publish
+
+Before publishing, verify ownership and availability of the intended PyPI distribution name, review the wheel and source distribution, and inspect the self-audit and limitations. Set up your own PyPI account and trusted publishing configuration or use a scoped token locally. Never commit a token. The workflow does not publish automatically.
+
+If the distribution name is available and you control it, upload the reviewed artifacts with Twine or a separately configured trusted publisher. Do not upload unreviewed artifacts or claim all 194 rules are automatically verified. Test installation in a clean environment after publication.
+
+## Known limits
+
+- Full catalogue implementation means each rule has an initial path, not comprehensive detection.
+- Several paths compare supplied, independently collected observations; the toolkit does not execute the scanned app or independently authenticate imported evidence.
+- Synthetic benchmarks and unit tests are not independent accuracy measurements.
+- Static parsing, source size limits, dynamic registration, and excluded directories limit coverage.
+- Re-scan both inputs using the same scanner version for regression comparisons.

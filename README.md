@@ -152,6 +152,10 @@ Optional `--project-contracts examples/project-contracts.json` evaluates explici
 
 Adds the remaining ten rule paths: S13, S20, S54, C14, C15, C23, F10, F11, D09 and V11. Use `--review-evidence examples/review-evidence.json` to compare explicitly supplied authentication, redacted Git history, registry, dependency usage, complexity budget, UI and backup observations. History records must contain only kind, path, commit, line and redacted=true; use an independently obtained redacted local report and never supply raw secrets. No Git commands, registry requests, browser tests or restore tests are performed. Mixed function naming and single-method forwarding classes are narrow static review signals. All 194 rule IDs have an initial implementation path; this does not mean all are automatically checked, comprehensive, or passed.
 
+## Release candidate (0.9.1)
+
+The HTML report now separates status, prioritized findings, evidence inputs and rule methods in a responsive, script-free dashboard. Architecture inventory nodes are capped across all component types. The [release checklist](docs/release.md) explains package builds, installed-wheel smoke tests, self-audit and publication prerequisites. This remains an alpha; independent real-world accuracy validation and PyPI publication are not established.
+
 ## Roadmap
 
 Add AST/data-flow analysis and integrations for vetted open-source scanners, dependency advisories, language-specific rules, robust coverage/applicability metadata, per-rule positive/negative fixtures, accessible runtime testing on explicitly authorized local apps, stable finding fingerprints and optional local GUI. All 194 checks remain release requirements; not all can be proven from source alone. Do not publish the alpha as a complete auditor.
