@@ -118,7 +118,7 @@ Adds seven targeted detectors for internal routes without visible access guards,
 
 ## Coverage ledger
 
-See [remaining rule gaps](docs/coverage.md) for the 15 rule IDs without initial detector logic and their proposed evidence requirements. This inventory is separate from per-scan evaluated counts and does not establish readiness.
+See [remaining rule gaps](docs/coverage.md) for the 10 rule IDs without initial detector logic and their proposed evidence requirements. This inventory is separate from per-scan evaluated counts and does not establish readiness.
 
 ## Offline dependency evidence and integrity signals (0.8.5)
 
@@ -143,6 +143,10 @@ Adds seven narrow signals for Python JSON API mistakes, unverified-looking Strip
 ## Imported runtime measurements (0.8.10)
 
 Optional `--runtime-measurements examples/runtime-measurements.json` evaluates seven workload metrics against explicit user budgets: repeated cacheable reads, retained memory growth, render counts, client CPU, unused assets, serverless invocations and static-eligible SSR requests. The example is synthetic and its path must match the scanned inventory. These are threshold comparisons, not profiler integrations or independently verified runtime measurements. Missing evidence stays unverified and passing a budget is not proof of correctness.
+
+## Project contracts (0.8.11)
+
+Optional `--project-contracts examples/project-contracts.json` evaluates explicitly declared requirements for CRUD route patterns, layout files, README feature evidence files, forbidden absolute imports and literal frontend API connections. The example is illustrative; supply project-specific anchors and expectations. These five checks are contract comparisons rather than automatic inference of requirements. Missing evidence does not establish a broken feature outside the supported inventory.
 
 ## Roadmap
 

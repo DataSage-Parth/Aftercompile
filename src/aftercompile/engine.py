@@ -22,6 +22,7 @@ from .extra_checks import scan_extra, scan_environment
 from .expanded import scan_expanded_python, scan_expanded_html, scan_expanded_configs
 from .config_checks import scan_manifests
 from .advisories import match_advisories
+from .project_contracts import apply_contracts
 from .runtime_measurements import compare_measurements
 from .contract_checks import scan_contract_python, scan_route_spelling, scan_contracts, scan_deploy_contracts, scan_small_layout
 from .runtime_risks import scan_runtime_risks, scan_local_relationships, scan_client_failures, scan_navigation, scan_error_templates
@@ -202,7 +203,7 @@ def scan_sources(source,names,evaluated,add):
             scan_html(path,text,names,evaluated,add)
 
 
-def scan(snapshot, advisories=None, policy=None, measurements=None):
+def scan(snapshot, advisories=None, policy=None, measurements=None, contracts=None):
     rules = json.loads(files('aftercompile').joinpath('rules.json').read_text(encoding='utf-8'))
     findings = []
     evaluated = set()
@@ -243,6 +244,7 @@ def scan(snapshot, advisories=None, policy=None, measurements=None):
     advisory_metadata = match_advisories(snapshot,advisories,evaluated,add) if advisories is not None else None
     policy_metadata = match_policy(snapshot,policy,evaluated,add) if policy is not None else None
     measurement_metadata = compare_measurements(snapshot,measurements,evaluated,add) if measurements is not None else None
+    contract_metadata = apply_contracts(snapshot,contracts,evaluated,add) if contracts is not None else None
     unique = {}
     severity_order = {'low': 0, 'medium': 1, 'high': 2, 'critical': 3}
     evidence_order = {'heuristic': 0, 'local_data_flow': 1}
@@ -261,5 +263,5 @@ def scan(snapshot, advisories=None, policy=None, measurements=None):
         by_rule[f.rule_id].append(item)
     for rule in rules:
         rid=rule['id']; hits=by_rule[rid]
-        rule.update(category=CATEGORIES[rid[0]],status=('needs_review' if hits else 'no_issue_detected' if rid in complete and not snapshot.skipped else 'no_signal' if rid in evaluated else 'not_verified'),findings=hits,method='user-supplied runtime measurements' if rid in {'P06','P11','P19','P22','P24','P26','P27'} and rid in evaluated else 'user-supplied dependency policy' if rid in {'S52','S53','D22'} and hits else 'user-supplied advisory evidence' if rid == 'S51' and hits else 'bounded static heuristic' if rid in evaluated else 'not implemented or requires additional evidence')
-    return {'schema_version':1,'scanner_version':__version__,'advisory_input':advisory_metadata,'dependency_policy':policy_metadata,'runtime_measurements':measurement_metadata,'files_read':len(snapshot.files),'files_skipped':snapshot.skipped,'rules':rules,'finding_count':len(findings),'summary':{s:sum(r['status']==s for r in rules) for s in ['needs_review','no_issue_detected','no_signal','not_verified']},'catalogue_count':len(rules),'rules_evaluated':len(evaluated)}
+        rule.update(category=CATEGORIES[rid[0]],status=('needs_review' if hits else 'no_issue_detected' if rid in complete and not snapshot.skipped else 'no_signal' if rid in evaluated else 'not_verified'),findings=hits,method='user-declared project contract' if rid in {'F19','C22','V20','V12','V13'} and hits else 'user-supplied runtime measurements' if rid in {'P06','P11','P19','P22','P24','P26','P27'} and rid in evaluated else 'user-supplied dependency policy' if rid in {'S52','S53','D22'} and hits else 'user-supplied advisory evidence' if rid == 'S51' and hits else 'bounded static heuristic' if rid in evaluated else 'not implemented or requires additional evidence')
+    return {'schema_version':1,'scanner_version':__version__,'advisory_input':advisory_metadata,'dependency_policy':policy_metadata,'runtime_measurements':measurement_metadata,'project_contracts':contract_metadata,'files_read':len(snapshot.files),'files_skipped':snapshot.skipped,'rules':rules,'finding_count':len(findings),'summary':{s:sum(r['status']==s for r in rules) for s in ['needs_review','no_issue_detected','no_signal','not_verified']},'catalogue_count':len(rules),'rules_evaluated':len(evaluated)}
