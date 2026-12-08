@@ -1,3 +1,4 @@
+from . import __version__
 import argparse
 import json
 from pathlib import Path
@@ -10,6 +11,7 @@ from .report import generate
 
 def main(argv=None):
     parser=argparse.ArgumentParser(prog='aftercompile', description='Local-first application audit; no project execution')
+    parser.add_argument('--version', action='version', version=__version__)
     sub=parser.add_subparsers(dest='command',required=True)
     run=sub.add_parser('scan',help='Scan a directory or ZIP archive')
     run.add_argument('target'); run.add_argument('-o','--output',default='audit-results')
