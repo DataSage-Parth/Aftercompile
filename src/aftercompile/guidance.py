@@ -31,7 +31,7 @@ def master_sections(report, entries):
     for (rid, name, severity, evidence, fix), items in groups.items():
         blocks.append(f"{rid} - {name} ({severity}). Evidence: {evidence} Suggested approach: {fix}")
         for fid, f in items:
-            location = json.dumps(f["path"], ensure_ascii=True)
+            location = json.dumps(f["path"], ensure_ascii=True).translate(str.maketrans({"<": r"\u003c", ">": r"\u003e", "&": r"\u0026", "`": r"\u0060", "[": r"\u005b", "]": r"\u005d"}))
             blocks.append(f"{fid}: {location}:{f['line']} | confidence: {f['confidence']} | evidence kind: {f.get('evidence_kind', 'heuristic')}")
     if not entries:
         blocks.append("No findings were reported. Do not invent fixes; continue with the evidence gaps below.")

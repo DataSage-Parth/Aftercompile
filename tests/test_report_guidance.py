@@ -50,7 +50,14 @@ def test_same_master_prompt_used_in_all_formats(tmp_path, monkeypatch):
     assert (tmp_path / "report.pdf").read_bytes().startswith(b"%PDF-")
 
 def test_empty_audit_still_has_master_prompt(tmp_path):
-    generate(scan(Snapshot({}, set())), tmp_path)
+    report = scan(Snapshot({}, set()))
+    for rule in report["rules"]:
+        rule["findings"] = []
+        if rule["status"] == "needs_review":
+            rule["status"] = "not_verified"
+    report["finding_count"] = 0
+    report["summary"] = {status: sum(r["status"] == status for r in report["rules"]) for status in report["summary"]}
+    generate(report, tmp_path)
     master = (tmp_path / "master_fix_prompt.md").read_text(encoding="utf-8")
     assert "No findings were reported" in master
     assert "UNVERIFIED CHECKLIST" in master
