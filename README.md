@@ -92,6 +92,10 @@ Run `aftercompile verify examples/demo --requirements examples/requirements.json
 
 Run `aftercompile cost examples/workload.json` for monthly resource estimates at 0.5x, 1x, 2x and 5x assumed traffic. The example rates are fictional, not provider pricing. Edit assumptions and rates yourself. Missing rates yield an unknown total rather than zero. Run `aftercompile regress before/report.json after/report.json` for a line-shift-tolerant finding comparison, including repeated findings and severity changes. Use the same scanner version for both scans. The new JSON fields `scanner_version` and `fingerprint` are additive. Disappearing findings do not establish successful fixes.
 
+## Benchmark and readiness (0.7.0)
+
+Run `aftercompile benchmark` for targeted synthetic positive and negative cases, and `aftercompile readiness path/to/report.json` to list conservative release blockers. The benchmark is not independent or representative of all projects. The readiness command exits 1 when audit evidence remains insufficient; it does not certify release readiness even if no blockers are reported. Added narrow checks for naive UTC timestamps, explicit request size configuration and missing environment example files. The rule catalogue is still incomplete as an implemented scanner.
+
 ## Roadmap
 
 Add AST/data-flow analysis and integrations for vetted open-source scanners, dependency advisories, language-specific rules, robust coverage/applicability metadata, per-rule positive/negative fixtures, accessible runtime testing on explicitly authorized local apps, stable finding fingerprints and optional local GUI. All 194 checks remain release requirements; not all can be proven from source alone. Do not publish the alpha as a complete auditor.

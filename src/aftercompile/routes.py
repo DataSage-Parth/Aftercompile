@@ -176,7 +176,7 @@ def scan_client(path, text, routes, complete, evaluated, add):
             if method not in allowed and not (method == "HEAD" and "GET" in allowed) and method != "OPTIONS":
                 add("F06", path, line, "medium", "Literal client request method differs from recognized backend route methods.", "Align the HTTP method with the intended route and test the request end to end.")
         if complete and not any(matched is None for _, matched in matches):
-            evaluated.update({"F04", "F05", "V02"})
+            evaluated.add("F05")
             if not candidates:
                 add("F05", path, line, "medium", "Literal client API path has no matching route in the supported Flask route inventory.", "Verify route registration, reverse proxies and the intended API contract before changing client or server.", "low")
 

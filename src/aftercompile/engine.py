@@ -18,6 +18,7 @@ from .performance import scan_performance
 from .accessibility import scan_accessibility
 from .deployment import scan_deployment
 from .vibe import scan_vibe
+from .extra_checks import scan_extra, scan_environment
 from .config_checks import scan_manifests
 
 CATEGORIES = dict(S='Security', C='Code quality', P='Performance and hosting costs', F='Functional correctness', U='UI, UX and accessibility', D='Production readiness', V='Vibe-code-specific')
@@ -127,6 +128,7 @@ def scan_python(path,text,evaluated,add):
     scan_quality(path, tree, evaluated, add)
     scan_performance(path, tree, evaluated, add)
     scan_vibe(path, tree, evaluated, add)
+    scan_extra(path, tree, evaluated, add)
     evaluated.update({'D15','C05','C07','C10','V06'})
     for node in ast.walk(tree):
         if isinstance(node,(ast.FunctionDef,ast.AsyncFunctionDef)):
@@ -187,6 +189,7 @@ def scan(snapshot):
     scan_structure(names,evaluated,complete,add)
     scan_manifests(snapshot,evaluated,add)
     scan_deployment(snapshot,evaluated,add)
+    scan_environment(snapshot,evaluated,add)
     scan_sources(source,names,evaluated,add)
     scan_test_quality(snapshot,evaluated,add)
     scan_routes(source,snapshot.skipped,evaluated,add)
@@ -202,9 +205,12 @@ def scan(snapshot):
             unique[key] = finding
     findings=sorted(unique.values(),key=lambda f:(f.rule_id,f.path,f.line))
     by_rule={r['id']:[] for r in rules}
+    line_cache = {}
     for f in findings:
         item = asdict(f)
-        source_lines = snapshot.files.get(f.path, '').splitlines()
+        if f.path not in line_cache:
+            line_cache[f.path] = snapshot.files.get(f.path, '').splitlines()
+        source_lines = line_cache[f.path]
         line_text = source_lines[f.line-1] if 0 < f.line <= len(source_lines) else ''
         item['fingerprint'] = fingerprint(item, line_text)
         by_rule[f.rule_id].append(item)

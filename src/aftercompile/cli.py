@@ -11,6 +11,8 @@ from .architecture import build_architecture, write_architecture
 from .requirements import load_spec, verify_requirements, write_requirements
 from .cost import estimate
 from .regression import compare_reports
+from .benchmark import run_benchmark
+from .release_gate import assess
 
 
 def read_audit(path):
@@ -37,10 +39,21 @@ def main(argv=None):
     cost.add_argument('workload')
     regression=sub.add_parser('regress',help='Compare findings with line-shift-tolerant fingerprints')
     regression.add_argument('before'); regression.add_argument('after')
+    sub.add_parser('benchmark',help='Run bundled targeted synthetic fixtures')
+    readiness=sub.add_parser('readiness',help='Review audit evidence and release blockers')
+    readiness.add_argument('report')
     compare=sub.add_parser('compare',help='Compare two JSON reports by rule, path and line')
     compare.add_argument('before'); compare.add_argument('after')
     args=parser.parse_args(argv)
     try:
+        if args.command=='benchmark':
+            result=run_benchmark()
+            print(json.dumps(result,indent=2))
+            return int(bool(result['counts']['fp'] or result['counts']['fn']))
+        if args.command=='readiness':
+            result=assess(read_audit(args.report))
+            print(json.dumps(result,indent=2))
+            return int(result['status']=='not_ready')
         if args.command=='cost':
             print(json.dumps(estimate(load_spec(args.workload)),indent=2))
             return 0
