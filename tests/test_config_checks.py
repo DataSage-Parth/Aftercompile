@@ -34,3 +34,9 @@ def test_config_signal(rid,bad,good):
 
 def test_httpx_default_timeout_not_flagged():
     assert not results({"app.py":"httpx.get(url)"})["P13"]["findings"]
+
+
+def test_config_checker_maintainability():
+    from pathlib import Path
+    path = Path(__file__).resolve().parents[1] / "src" / "aftercompile" / "config_checks.py"
+    assert not results({"config_checks.py": path.read_text(encoding="utf-8")})["C07"]["findings"]

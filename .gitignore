@@ -12,3 +12,6 @@ aftercompile-report/
 !.env.example
 
 shipsafe-report/
+
+/demo-report*/
+/self-audit*/

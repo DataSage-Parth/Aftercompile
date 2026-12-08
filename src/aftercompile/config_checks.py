@@ -56,33 +56,43 @@ def scan_manifests(snapshot, evaluated, add):
         elif base == "requirements.txt" or (base.startswith("requirements-") and base.endswith(".txt")):
             python_requirements(path, text, evaluated, add)
 
+def scan_jwt_options(path, node, evaluated, add):
+    for keyword in node.keywords:
+        if keyword.arg != "options" or not isinstance(keyword.value, ast.Dict):
+            continue
+        for key, value in zip(keyword.value.keys, keyword.value.values):
+            if not isinstance(key, ast.Constant) or not isinstance(value, ast.Constant):
+                continue
+            if key.value in {"verify_signature", "verify_exp"}:
+                rid = "S06" if key.value == "verify_signature" else "S07"
+                evaluated.add(rid)
+                if value.value is False:
+                    add(rid, path, node.lineno, "high", "JWT verification control explicitly disabled.", "Enforce signature and expiration verification as applicable; test rejected invalid or expired tokens.")
+
+def scan_cookie_flags(path, node, evaluated, add):
+    for keyword in node.keywords:
+        if keyword.arg not in {"secure", "httponly"} or not isinstance(keyword.value, ast.Constant):
+            continue
+        evaluated.add("S43")
+        if keyword.value.value is False:
+            add("S43", path, node.lineno, "medium", "Cookie protection explicitly disabled; cookie sensitivity requires review.", "Use Secure on HTTPS and HttpOnly for sensitive session cookies unless a documented design requires otherwise.")
+
+def scan_timeout(path, node, receiver, evaluated, add):
+    evaluated.add("P13")
+    timeout = next((k.value for k in node.keywords if k.arg == "timeout"), None)
+    if isinstance(timeout, ast.Constant) and timeout.value is None:
+        add("P13", path, node.lineno, "medium", "Outbound HTTP call explicitly disables its timeout.", "Set bounded connection and read timeouts and handle timeout failures.")
+    elif timeout is None and receiver == "requests" and all(k.arg is not None for k in node.keywords):
+        add("P13", path, node.lineno, "medium", "Requests call has no visible timeout argument.", "Set a bounded timeout or verify that a trusted wrapper enforces one.")
+
 def scan_config_call(path, node, evaluated, add):
     if not isinstance(node.func, ast.Attribute):
         return
     receiver = node.func.value
-    if isinstance(receiver, ast.Name) and receiver.id == "jwt" and node.func.attr == "decode":
-        for keyword in node.keywords:
-            if keyword.arg != "options" or not isinstance(keyword.value, ast.Dict):
-                continue
-            for key, value in zip(keyword.value.keys, keyword.value.values):
-                if not isinstance(key, ast.Constant) or not isinstance(value, ast.Constant):
-                    continue
-                if key.value in {"verify_signature", "verify_exp"}:
-                    rid = "S06" if key.value == "verify_signature" else "S07"
-                    evaluated.add(rid)
-                    if value.value is False:
-                        add(rid, path, node.lineno, "high", "JWT verification control explicitly disabled.", "Enforce signature and expiration verification as applicable; test rejected invalid or expired tokens.")
-    if node.func.attr == "set_cookie":
-        for keyword in node.keywords:
-            if keyword.arg not in {"secure", "httponly"} or not isinstance(keyword.value, ast.Constant):
-                continue
-            evaluated.add("S43")
-            if keyword.value.value is False:
-                add("S43", path, node.lineno, "medium", "Cookie protection explicitly disabled; cookie sensitivity requires review.", "Use Secure on HTTPS and HttpOnly for sensitive session cookies unless a documented design requires otherwise.")
-    if isinstance(receiver, ast.Name) and receiver.id in {"requests", "httpx"} and node.func.attr in {"get", "post", "put", "patch", "delete", "request", "head"}:
-        evaluated.add("P13")
-        timeout = next((k.value for k in node.keywords if k.arg == "timeout"), None)
-        if isinstance(timeout, ast.Constant) and timeout.value is None:
-            add("P13", path, node.lineno, "medium", "Outbound HTTP call explicitly disables its timeout.", "Set bounded connection and read timeouts and handle timeout failures.")
-        elif timeout is None and receiver.id == "requests" and all(k.arg is not None for k in node.keywords):
-            add("P13", path, node.lineno, "medium", "Requests call has no visible timeout argument.", "Set a bounded timeout or verify that a trusted wrapper enforces one.")
+    method = node.func.attr
+    if isinstance(receiver, ast.Name) and receiver.id == "jwt" and method == "decode":
+        scan_jwt_options(path, node, evaluated, add)
+    if method == "set_cookie":
+        scan_cookie_flags(path, node, evaluated, add)
+    if isinstance(receiver, ast.Name) and receiver.id in {"requests", "httpx"} and method in {"get", "post", "put", "patch", "delete", "request", "head"}:
+        scan_timeout(path, node, receiver.id, evaluated, add)
